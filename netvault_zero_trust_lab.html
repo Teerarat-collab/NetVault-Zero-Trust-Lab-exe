@@ -1,0 +1,2738 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NetVault Zero-Trust Lab — ห้องปฏิบัติการโครงสร้างเครือข่ายและความปลอดภัยยุคใหม่</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Google Fonts: Prompt & JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- Three.js & OrbitControls (r128) -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+
+    <style>
+        :root {
+            --navy-bg: #060b19;
+            --cyan-accent: #38bdf8;
+            --emerald-accent: #10b981;
+            --rose-accent: #f43f5e;
+            --amber-accent: #f59e0b;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Prompt', sans-serif;
+            background-color: var(--navy-bg);
+            color: #e2e8f0;
+            overflow-x: hidden;
+        }
+
+        .font-mono {
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        /* Isometric Quantum Blueprint Animated Canvas Background */
+        #quantum-bg-canvas {
+            position: fixed;
+            inset: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        /* Frosted Glassmorphism Cards */
+        .frosted-card {
+            background: rgba(11, 20, 42, 0.74);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(56, 189, 248, 0.25);
+            box-shadow: 0 12px 35px -8px rgba(0, 0, 0, 0.75), inset 0 1px 0 0 rgba(255, 255, 255, 0.06);
+            transition: all 0.28s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .frosted-card:hover {
+            border-color: rgba(56, 189, 248, 0.55);
+            box-shadow: 0 16px 40px -8px rgba(56, 189, 248, 0.16), inset 0 1px 0 0 rgba(255, 255, 255, 0.1);
+        }
+
+        .frosted-emerald {
+            background: rgba(9, 28, 32, 0.78);
+            backdrop-filter: blur(16px);
+            border: 1px solid rgba(16, 185, 129, 0.35);
+        }
+
+        .frosted-alert {
+            background: rgba(42, 10, 22, 0.85);
+            backdrop-filter: blur(16px);
+            border: 1px solid rgba(244, 63, 94, 0.75);
+            box-shadow: 0 0 30px rgba(244, 63, 94, 0.3);
+        }
+
+        /* Active Zone Card Highlight */
+        .zone-card-active {
+            border-color: #10b981 !important;
+            background: rgba(13, 33, 46, 0.9) !important;
+            box-shadow: 0 0 25px rgba(16, 185, 129, 0.25) !important;
+        }
+
+        /* Simulation Viewport */
+        #lab-viewport {
+            position: relative;
+            width: 100%;
+            height: 440px;
+            border-radius: 1.25rem;
+            background: radial-gradient(circle at 50% 45%, rgba(15, 30, 62, 0.92) 0%, rgba(5, 10, 24, 0.98) 100%);
+            border: 1px solid rgba(56, 189, 248, 0.3);
+            overflow: hidden;
+        }
+
+        @media (max-width: 768px) {
+            #lab-viewport {
+                height: 360px;
+            }
+        }
+
+        /* 3D Hardware Exploded View Stage */
+        #hardware-3d-viewport {
+            position: relative;
+            width: 100%;
+            height: 500px;
+            border-radius: 1.25rem;
+            background: radial-gradient(circle at 50% 42%, rgba(16, 34, 68, 0.94) 0%, rgba(5, 10, 24, 0.99) 100%);
+            border: 1px solid rgba(56, 189, 248, 0.35);
+            overflow: hidden;
+            cursor: grab;
+        }
+
+        #hardware-3d-viewport:active {
+            cursor: grabbing;
+        }
+
+        @media (max-width: 768px) {
+            #hardware-3d-viewport {
+                height: 390px;
+            }
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: rgba(6, 11, 25, 0.7);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(56, 189, 248, 0.35);
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(16, 185, 129, 0.75);
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-cyan-500/30 selection:text-cyan-200">
+
+    <!-- Animated Isometric Grid + Radar Wave + Interactive Particles Background -->
+    <canvas id="quantum-bg-canvas"></canvas>
+
+    <!-- Top Navigation Bar -->
+    <nav class="sticky top-0 z-50 frosted-card border-x-0 border-t-0 rounded-none px-4 md:px-8 py-3.5">
+        <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3">
+            <a href="#" class="flex items-center gap-3 group">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-sky-400 via-cyan-500 to-emerald-500 p-[1px] shadow-lg shadow-cyan-500/25">
+                    <div class="w-full h-full bg-[#060b19] rounded-[11px] flex items-center justify-center group-hover:bg-transparent transition-colors">
+                        <i class="fa-solid fa-vault text-cyan-300 group-hover:text-white text-lg transition-colors"></i>
+                    </div>
+                </div>
+                <div>
+                    <div class="flex items-center gap-2">
+                        <span class="font-bold text-base md:text-lg tracking-wide text-white">
+                            NETVAULT <span class="text-cyan-400">ZERO-TRUST</span> LAB
+                        </span>
+                        <span class="hidden sm:inline-block text-[10px] font-mono px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+                            v3.1 STABLE
+                        </span>
+                    </div>
+                    <p class="text-[11px] text-slate-400">
+                        ผู้จัดทำ: <span class="text-cyan-300 font-medium">นาย อิมรอน โต๊ะเอียด</span> • รหัสนักศึกษา <span class="font-mono text-emerald-300">6901030908045</span>
+                    </p>
+                </div>
+            </a>
+
+            <div class="flex flex-wrap items-center gap-2 md:gap-4 text-xs md:text-sm font-medium">
+                <a href="#zones-section" class="text-slate-300 hover:text-cyan-300 transition px-2.5 py-1.5 rounded-lg hover:bg-sky-500/10">
+                    4 โซนเครือข่ายยุคใหม่
+                </a>
+                <a href="#packet-lab" class="px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-sky-500/20 to-emerald-500/20 text-emerald-300 border border-emerald-400/40 hover:border-emerald-300 transition flex items-center gap-1.5 shadow-sm">
+                    <i class="fa-solid fa-microscope"></i> Packet Inspector Lab
+                </a>
+                <a href="#hardware-3d-section" class="px-3.5 py-1.5 rounded-xl bg-sky-500/15 text-cyan-300 border border-cyan-400/40 hover:border-cyan-300 transition flex items-center gap-1.5 shadow-sm">
+                    <i class="fa-solid fa-cube"></i> โมเดล 3D แยกส่วนอุปกรณ์
+                </a>
+                <a href="#protocol-matrix" class="text-slate-300 hover:text-cyan-300 transition px-2.5 py-1.5 rounded-lg hover:bg-sky-500/10 hidden lg:inline-block">
+                    ตารางโปรโตคอล
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section: Quantum Blueprint Intro -->
+    <header class="pt-10 pb-8 md:pt-14 md:pb-10 px-4 md:px-8">
+        <div class="max-w-7xl mx-auto">
+            <div class="frosted-card rounded-3xl p-6 md:p-10 relative overflow-hidden">
+                <div class="absolute -top-24 -right-24 w-72 h-72 bg-cyan-500/15 rounded-full blur-3xl pointer-events-none"></div>
+                <div class="absolute -bottom-24 -left-24 w-72 h-72 bg-emerald-500/15 rounded-full blur-3xl pointer-events-none"></div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center relative z-10">
+                    <div class="lg:col-span-8">
+                        <div class="flex flex-wrap items-center gap-2 mb-4">
+                            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-sky-500/15 border border-sky-400/35 text-sky-300 text-xs font-mono">
+                                <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+                                <span>NEVER TRUST, ALWAYS VERIFY — ZERO-TRUST ARCHITECTURE</span>
+                            </div>
+                            <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-emerald-500/15 border border-emerald-400/40 text-emerald-200 text-xs">
+                                <i class="fa-solid fa-user-graduate text-emerald-400"></i>
+                                <span>ผู้จัดทำ: <strong class="text-white">นาย อิมรอน โต๊ะเอียด</strong> | รหัสนักศึกษา: <strong class="font-mono text-cyan-300">6901030908045</strong></span>
+                            </div>
+                        </div>
+                        <h1 class="text-2xl sm:text-4xl md:text-[42px] font-bold text-white leading-tight mb-4">
+                            ยกระดับความปลอดภัยโครงข่ายองค์กรด้วยสถาปัตยกรรม <span class="bg-gradient-to-r from-sky-400 via-cyan-300 to-emerald-400 bg-clip-text text-transparent">Zero-Trust & Deep Inspection</span>
+                        </h1>
+                        <p class="text-slate-300 text-sm md:text-base leading-relaxed mb-6 max-w-3xl">
+                            เรียนรู้การทำงานของอุปกรณ์เครือข่ายและความปลอดภัยสมัยใหม่ตั้งแต่ <span class="text-sky-300 font-medium">Edge BGP Router, WAF & Load Balancer, Zero-Trust NAC</span> จนถึง <span class="text-emerald-300 font-medium">Air-Gapped Vault</span> พร้อมห้องทดลองส่งแพ็กเก็ตทดสอบและโมเดลฮาร์ดแวร์ 3 มิติแบบแยกชิ้นส่วนได้ 5 รุ่น
+                        </p>
+                        <div class="flex flex-wrap gap-3">
+                            <a href="#hardware-3d-section" class="px-5 py-3 rounded-xl font-semibold text-xs md:text-sm bg-gradient-to-r from-sky-500 to-emerald-500 hover:from-sky-400 hover:to-emerald-400 text-slate-950 shadow-lg shadow-emerald-500/25 transition flex items-center gap-2">
+                                <i class="fa-solid fa-cubes"></i> สำรวจโมเดล 3D แยกส่วนอุปกรณ์
+                            </a>
+                            <a href="#packet-lab" class="px-5 py-3 rounded-xl font-semibold text-xs md:text-sm frosted-card text-emerald-300 hover:text-white flex items-center gap-2">
+                                <i class="fa-solid fa-flask text-cyan-400"></i> ห้องทดลอง Packet Inspector Lab
+                            </a>
+                            <a href="#zones-section" class="px-5 py-3 rounded-xl font-semibold text-xs md:text-sm frosted-card text-cyan-200 hover:text-white flex items-center gap-2">
+                                <i class="fa-solid fa-layer-group text-emerald-400"></i> 4 โซนอุปกรณ์เครือข่าย
+                            </a>
+                        </div>
+                    </div>
+
+                    <!-- Mini Live Blueprint Telemetry Box -->
+                    <div class="lg:col-span-4">
+                        <div class="bg-[#050a17]/90 border border-cyan-500/30 rounded-2xl p-5 space-y-4">
+                            <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+                                <span class="text-xs font-mono text-cyan-300 flex items-center gap-2">
+                                    <i class="fa-solid fa-satellite"></i> SYSTEM TELEMETRY
+                                </span>
+                                <span class="text-[11px] font-mono text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded border border-emerald-500/30">
+                                    ZERO-TRUST ACTIVE
+                                </span>
+                            </div>
+                            <div class="grid grid-cols-2 gap-3 text-xs">
+                                <div class="p-3 rounded-xl bg-slate-900/80 border border-slate-800">
+                                    <div class="text-[10px] text-slate-400">การเข้ารหัสช่องทาง</div>
+                                    <div class="font-mono font-bold text-sky-300 mt-0.5">TLS 1.3 / mTLS</div>
+                                </div>
+                                <div class="p-3 rounded-xl bg-slate-900/80 border border-slate-800">
+                                    <div class="text-[10px] text-slate-400">การยืนยันตัวตน</div>
+                                    <div class="font-mono font-bold text-emerald-400 mt-0.5">802.1X + FIDO2</div>
+                                </div>
+                                <div class="p-3 rounded-xl bg-slate-900/80 border border-slate-800">
+                                    <div class="text-[10px] text-slate-400">คลังข้อมูลสำคัญ</div>
+                                    <div class="font-mono font-bold text-cyan-300 mt-0.5">Air-Gapped Vault</div>
+                                </div>
+                                <div class="p-3 rounded-xl bg-slate-900/80 border border-slate-800">
+                                    <div class="text-[10px] text-slate-400">โมเดล 3D ฮาร์ดแวร์</div>
+                                    <div class="font-mono font-bold text-amber-300 mt-0.5">5 Enterprise Models</div>
+                                </div>
+                            </div>
+                            <div class="text-[11px] text-slate-400 flex items-center justify-between pt-1">
+                                <span>ขยับเมาส์บนพื้นหลังเพื่อโต้ตอบกับคลื่นเรดาร์</span>
+                                <i class="fa-solid fa-wave-square text-cyan-400"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- ===================================================================== -->
+    <!-- SECTION 1: 4 MODERN NETWORK ZONES (BENTO GRID + INTERACTIVE DETAIL)   -->
+    <!-- ===================================================================== -->
+    <section id="zones-section" class="px-4 md:px-8 py-8">
+        <div class="max-w-7xl mx-auto">
+            <div class="flex flex-col md:flex-row md:items-end justify-between mb-6 gap-2">
+                <div>
+                    <span class="text-xs font-mono uppercase tracking-widest text-emerald-400">01 // MODERN INFRASTRUCTURE ZONES</span>
+                    <h2 class="text-xl md:text-2xl font-bold text-white mt-1">
+                        โครงสร้างเครือข่ายยุคใหม่ 4 โซน (คลิกการ์ดเพื่อเจาะลึกสถาปัตยกรรม)
+                    </h2>
+                </div>
+                <p class="text-xs text-slate-400">
+                    แบ่งแยกหน้าที่และระดับความเชื่อถืออย่างชัดเจน ลดโอกาสการลุกลามเมื่อเกิดการเจาะระบบ
+                </p>
+            </div>
+
+            <!-- 4 Interactive Architecture Cards (Bento Grid) -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-5">
+                <!-- Zone 1 -->
+                <button onclick="selectZoneCard('edge')" id="card-edge" class="frosted-card zone-card-active text-left rounded-2xl p-5 flex flex-col justify-between group cursor-pointer">
+                    <div>
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-sky-500/20 text-sky-300 border border-sky-400/30">ZONE 01 • EDGE</span>
+                            <i class="fa-solid fa-route text-sky-400 text-lg group-hover:scale-110 transition"></i>
+                        </div>
+                        <h3 class="text-base font-bold text-white mb-1.5">Edge Gateway & BGP Router</h3>
+                        <p class="text-xs text-slate-300 leading-relaxed">
+                            เราเตอร์ชายแดนผู้ควบคุมเส้นทางอินเทอร์เน็ตหลัก (BGP Routing) คัดกรอง IP อันตรายและป้องกันการปลอมแปลงเส้นทาง
+                        </p>
+                    </div>
+                    <div class="mt-4 pt-3 border-t border-slate-800/80 flex items-center justify-between text-[11px] text-sky-300 font-medium">
+                        <span>คลิกดูสเปกและกลไกป้องกัน</span>
+                        <i class="fa-solid fa-arrow-right"></i>
+                    </div>
+                </button>
+
+                <!-- Zone 2 -->
+                <button onclick="selectZoneCard('waf')" id="card-waf" class="frosted-card text-left rounded-2xl p-5 flex flex-col justify-between group cursor-pointer">
+                    <div>
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-cyan-500/20 text-cyan-300 border border-cyan-400/30">ZONE 02 • FILTER & LB</span>
+                            <i class="fa-solid fa-shield-virus text-cyan-400 text-lg group-hover:scale-110 transition"></i>
+                        </div>
+                        <h3 class="text-base font-bold text-white mb-1.5">WAF & Load Balancer</h3>
+                        <p class="text-xs text-slate-300 leading-relaxed">
+                            ด่านตรวจแพ็กเก็ตเว็บแอปพลิเคชัน (Layer 7) ป้องกัน SQLi/XSS พร้อมตัวกระจายโหลดอัจฉริยะรับมือทราฟฟิกพุ่งสูง
+                        </p>
+                    </div>
+                    <div class="mt-4 pt-3 border-t border-slate-800/80 flex items-center justify-between text-[11px] text-cyan-300 font-medium">
+                        <span>คลิกดูสเปกและกลไกป้องกัน</span>
+                        <i class="fa-solid fa-arrow-right"></i>
+                    </div>
+                </button>
+
+                <!-- Zone 3 -->
+                <button onclick="selectZoneCard('nac')" id="card-nac" class="frosted-card text-left rounded-2xl p-5 flex flex-col justify-between group cursor-pointer">
+                    <div>
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">ZONE 03 • IDENTITY</span>
+                            <i class="fa-solid fa-fingerprint text-emerald-400 text-lg group-hover:scale-110 transition"></i>
+                        </div>
+                        <h3 class="text-base font-bold text-white mb-1.5">Zero-Trust Broker & NAC</h3>
+                        <p class="text-xs text-slate-300 leading-relaxed">
+                            ระบบตรวจสอบตัวตนและใบรับรองอุปกรณ์ก่อนอนุญาตให้เข้าเครือข่าย (802.1X / MFA) กักกันเครื่องแปลกปลอมทันที
+                        </p>
+                    </div>
+                    <div class="mt-4 pt-3 border-t border-slate-800/80 flex items-center justify-between text-[11px] text-emerald-300 font-medium">
+                        <span>คลิกดูสเปกและกลไกป้องกัน</span>
+                        <i class="fa-solid fa-arrow-right"></i>
+                    </div>
+                </button>
+
+                <!-- Zone 4 -->
+                <button onclick="selectZoneCard('vault')" id="card-vault" class="frosted-card text-left rounded-2xl p-5 flex flex-col justify-between group cursor-pointer">
+                    <div>
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-indigo-500/20 text-indigo-300 border border-indigo-400/30">ZONE 04 • CORE VAULT</span>
+                            <i class="fa-solid fa-server text-indigo-400 text-lg group-hover:scale-110 transition"></i>
+                        </div>
+                        <h3 class="text-base font-bold text-white mb-1.5">Air-Gapped Vault & SIEM</h3>
+                        <p class="text-xs text-slate-300 leading-relaxed">
+                            คลังเก็บฐานข้อมูลสำคัญแบบแยกส่วน (Micro-Segmentation) เข้ารหัสระดับฮาร์ดแวร์และวิเคราะห์ Log ตลอด 24 ชม.
+                        </p>
+                    </div>
+                    <div class="mt-4 pt-3 border-t border-slate-800/80 flex items-center justify-between text-[11px] text-indigo-300 font-medium">
+                        <span>คลิกดูสเปกและกลไกป้องกัน</span>
+                        <i class="fa-solid fa-arrow-right"></i>
+                    </div>
+                </button>
+            </div>
+
+            <!-- Interactive Deep-Dive Detail Drawer for Selected Zone -->
+            <div id="zone-detail-panel" class="frosted-emerald rounded-2xl p-5 md:p-6 transition-all">
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+                    <div class="lg:col-span-7 space-y-2.5">
+                        <div class="flex items-center gap-2.5">
+                            <span id="zd-badge" class="text-xs font-mono px-2.5 py-0.5 rounded bg-sky-500/20 text-sky-300 border border-sky-400/40">
+                                ZONE 01 • PERIMETER GATEWAY
+                            </span>
+                            <span id="zd-protocol" class="text-xs font-mono text-emerald-300">BGP-4 / RPKI / IPsec</span>
+                        </div>
+                        <h3 id="zd-title" class="text-lg md:text-xl font-bold text-white">
+                            Edge Gateway & BGP Router (เราเตอร์ชายแดนและการจัดการเส้นทางอินเทอร์เน็ต)
+                        </h3>
+                        <p id="zd-desc" class="text-xs md:text-sm text-slate-300 leading-relaxed">
+                            ทำหน้าที่เป็นประตูเชื่อมต่อระหว่างเครือข่ายภายในองค์กรกับผู้ให้บริการอินเทอร์เน็ตหลายราย (Multi-Homing ISP) ใช้โปรโตคอล BGP เพื่อเลือกเส้นทางที่เร็วและเสถียรที่สุด พร้อมตรวจสอบความถูกต้องของเส้นทางด้วย RPKI ป้องกันการดักจับทราฟฟิก (BGP Hijacking)
+                        </p>
+                    </div>
+                    <div class="lg:col-span-5 bg-[#060b19]/85 rounded-xl p-4 border border-emerald-500/25">
+                        <div class="text-xs font-semibold text-emerald-300 mb-2 flex items-center gap-1.5">
+                            <i class="fa-solid fa-shield-check"></i> กลไกการป้องกันหลักในโซนนี้:
+                        </div>
+                        <ul id="zd-features" class="space-y-1.5 text-xs text-slate-300 list-disc list-inside">
+                            <li>RPKI Route Origin Validation ป้องกันการปลอมแปลงเส้นทาง IP</li>
+                            <li>Stateless ACL & Geo-IP Blocking กรองทราฟฟิกจากแหล่งเสี่ยง</li>
+                            <li>Hardware-Accelerated IPsec VPN สำหรับเชื่อมต่อสาขาย่อย</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SECTION 2: ZERO-TRUST PACKET INSPECTOR & ACCESS CONTROL LAB (SIM)     -->
+    <!-- ===================================================================== -->
+    <section id="packet-lab" class="px-4 md:px-8 py-10">
+        <div class="max-w-7xl mx-auto">
+            <!-- Lab Header -->
+            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 mb-5">
+                <div>
+                    <span class="text-xs font-mono uppercase tracking-widest text-cyan-400">02 // INTERACTIVE SIMULATION LAB</span>
+                    <h2 class="text-xl md:text-2xl font-bold text-white mt-1 flex items-center gap-2">
+                        <i class="fa-solid fa-microscope text-emerald-400"></i>
+                        Zero-Trust Packet Inspector & Access Control Lab
+                    </h2>
+                    <p class="text-xs md:text-sm text-slate-400 mt-0.5">
+                        กดส่งคำขอเชื่อมต่อ 4 รูปแบบ และลองเปิด-ปิดระบบป้องกันแต่ละชั้นเพื่อสังเกตการตรวจสอบ Packet Header แบบเรียลไทม์
+                    </p>
+                </div>
+
+                <!-- Real-time Lab Scoreboard -->
+                <div id="lab-status-pill" class="frosted-card rounded-2xl px-4 py-2.5 flex flex-wrap items-center gap-4 text-xs">
+                    <div class="flex items-center gap-2">
+                        <span id="lab-dot" class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-ping"></span>
+                        <div>
+                            <div class="text-[10px] text-slate-400">สถานะคลังข้อมูล (Vault)</div>
+                            <div id="lab-vault-state" class="font-bold text-emerald-400">ปลอดภัย (SEALED & VERIFIED)</div>
+                        </div>
+                    </div>
+                    <div class="h-6 w-px bg-slate-700"></div>
+                    <div>
+                        <div class="text-[10px] text-slate-400">อนุญาต (ALLOW)</div>
+                        <div id="count-allow" class="font-mono font-bold text-emerald-400">0</div>
+                    </div>
+                    <div class="h-6 w-px bg-slate-700"></div>
+                    <div>
+                        <div class="text-[10px] text-slate-400">ปัดตก (DROP)</div>
+                        <div id="count-drop" class="font-mono font-bold text-rose-400">0</div>
+                    </div>
+                    <div class="h-6 w-px bg-slate-700"></div>
+                    <div>
+                        <div class="text-[10px] text-slate-400">กักกัน (QUARANTINE)</div>
+                        <div id="count-quarantine" class="font-mono font-bold text-amber-400">0</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Split-Screen Dashboard Layout -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+                
+                <!-- LEFT 8 COLS: Scenario Buttons + 2.5D Isometric Canvas + Defense Switches -->
+                <div class="lg:col-span-8 flex flex-col gap-4">
+                    
+                    <!-- 4 Interactive Traffic Scenario Triggers -->
+                    <div class="frosted-card rounded-2xl p-4">
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="text-xs font-semibold text-cyan-300 flex items-center gap-1.5">
+                                <i class="fa-solid fa-paper-plane"></i> ส่งคำขอเชื่อมต่อจำลอง (คลิกเพื่อยิงแพ็กเก็ตทดสอบ):
+                            </span>
+                            <label class="flex items-center gap-2 text-[11px] text-slate-300 cursor-pointer">
+                                <input type="checkbox" id="auto-traffic-toggle" checked onchange="toggleAutoTraffic(this.checked)" class="accent-emerald-400 rounded cursor-pointer">
+                                <span>จำลองทราฟฟิกอัตโนมัติ</span>
+                            </label>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-2.5">
+                            <!-- Scenario 1: Valid User -->
+                            <button onclick="dispatchScenario('valid')" class="p-3 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/40 text-left transition group">
+                                <div class="flex items-center justify-between text-emerald-400 text-xs font-bold mb-1">
+                                    <span>1. พนักงาน VPN+MFA</span>
+                                    <i class="fa-solid fa-user-check group-hover:scale-110 transition"></i>
+                                </div>
+                                <p class="text-[10.5px] text-slate-300 leading-snug">ใบรับรองครบ ผ่านทุกด่านถึง Vault สำเร็จ</p>
+                            </button>
+
+                            <!-- Scenario 2: Rogue Device -->
+                            <button onclick="dispatchScenario('rogue')" class="p-3 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/40 text-left transition group">
+                                <div class="flex items-center justify-between text-amber-400 text-xs font-bold mb-1">
+                                    <span>2. อุปกรณ์แปลกปลอม</span>
+                                    <i class="fa-solid fa-laptop-code group-hover:scale-110 transition"></i>
+                                </div>
+                                <p class="text-[10.5px] text-slate-300 leading-snug">ไม่มีใบรับรอง 802.1X ถูก NAC กักกัน</p>
+                            </button>
+
+                            <!-- Scenario 3: SQLi / XSS -->
+                            <button onclick="dispatchScenario('sqli')" class="p-3 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/40 text-left transition group">
+                                <div class="flex items-center justify-between text-rose-400 text-xs font-bold mb-1">
+                                    <span>3. โจมตี SQLi / XSS</span>
+                                    <i class="fa-solid fa-biohazard group-hover:scale-110 transition"></i>
+                                </div>
+                                <p class="text-[10.5px] text-slate-300 leading-snug">แฝงโค้ดเจาะฐานข้อมูล ถูก WAF ปัดตก</p>
+                            </button>
+
+                            <!-- Scenario 4: Botnet Traffic Spike -->
+                            <button onclick="dispatchScenario('spike')" class="p-3 rounded-xl bg-sky-500/15 hover:bg-sky-500/25 border border-sky-500/40 text-left transition group">
+                                <div class="flex items-center justify-between text-sky-400 text-xs font-bold mb-1">
+                                    <span>4. Botnet Traffic Spike</span>
+                                    <i class="fa-solid fa-bolt-lightning group-hover:scale-110 transition"></i>
+                                </div>
+                                <p class="text-[10.5px] text-slate-300 leading-snug">ยิงคำขอถี่ผิดปกติ ทดสอบ Rate Limiter</p>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Isometric 2.5D Interactive Canvas -->
+                    <div id="lab-viewport">
+                        <canvas id="iso-sim-canvas" class="w-full h-full block"></canvas>
+
+                        <!-- Top-Left Canvas Overlay Hint -->
+                        <div class="absolute top-3 left-3 bg-[#060b19]/85 backdrop-blur-md border border-cyan-500/30 rounded-xl px-3 py-1.5 text-[11px] text-cyan-200 pointer-events-none flex items-center gap-2">
+                            <i class="fa-solid fa-circle-nodes text-emerald-400"></i>
+                            <span>เส้นทางการตรวจสอบ: Edge Router → WAF & LB → Zero-Trust NAC → Vault Server</span>
+                        </div>
+
+                        <!-- Bottom Canvas Color Legend -->
+                        <div class="absolute bottom-3 left-3 right-3 flex flex-wrap items-center justify-between gap-2 pointer-events-none">
+                            <div class="bg-[#060b19]/90 backdrop-blur-md border border-slate-800 rounded-xl px-3 py-1.5 flex flex-wrap items-center gap-3 text-[11px]">
+                                <span class="flex items-center gap-1.5 text-emerald-300">
+                                    <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 shadow-[0_0_8px_#10b981]"></span> Verified (ผ่าน)
+                                </span>
+                                <span class="flex items-center gap-1.5 text-amber-300">
+                                    <span class="w-2.5 h-2.5 rounded-full bg-amber-400 shadow-[0_0_8px_#f59e0b]"></span> Unverified Device
+                                </span>
+                                <span class="flex items-center gap-1.5 text-rose-400">
+                                    <span class="w-2.5 h-2.5 rounded-full bg-rose-500 shadow-[0_0_8px_#f43f5e]"></span> Malicious / Botnet
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Defense Layer Toggle Switches (3 Layers) -->
+                    <div class="frosted-card rounded-2xl p-4">
+                        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                            <h3 class="text-xs font-bold uppercase tracking-wider text-cyan-300 flex items-center gap-2">
+                                <i class="fa-solid fa-toggle-on text-emerald-400"></i> สวิตช์เปิด-ปิดระบบป้องกันแต่ละชั้น (ทดลองปิดเพื่อดูผลกระทบ)
+                            </h3>
+                            <button onclick="resetAllDefenses()" class="text-[11px] text-emerald-300 hover:underline">
+                                เปิดระบบป้องกันทั้งหมด
+                            </button>
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+                            <!-- Defense 1: WAF -->
+                            <div class="bg-[#060b19]/80 rounded-xl p-3 border border-slate-800 flex items-center justify-between gap-2">
+                                <div>
+                                    <div class="text-xs font-semibold text-white">1. WAF Deep Filter</div>
+                                    <div id="status-txt-waf" class="text-[10.5px] text-emerald-400">เปิด: กรอง SQLi / XSS</div>
+                                </div>
+                                <button id="sw-waf" onclick="toggleSecurityLayer('waf')" class="w-11 h-6 rounded-full bg-emerald-500 p-1 transition-colors flex items-center shrink-0">
+                                    <span id="kn-waf" class="w-4 h-4 rounded-full bg-white shadow transform translate-x-5 transition-transform"></span>
+                                </button>
+                            </div>
+
+                            <!-- Defense 2: Rate Limiter -->
+                            <div class="bg-[#060b19]/80 rounded-xl p-3 border border-slate-800 flex items-center justify-between gap-2">
+                                <div>
+                                    <div class="text-xs font-semibold text-white">2. LB Rate Limiter</div>
+                                    <div id="status-txt-rate" class="text-[10.5px] text-emerald-400">เปิด: กัน Botnet Flood</div>
+                                </div>
+                                <button id="sw-rate" onclick="toggleSecurityLayer('rate')" class="w-11 h-6 rounded-full bg-emerald-500 p-1 transition-colors flex items-center shrink-0">
+                                    <span id="kn-rate" class="w-4 h-4 rounded-full bg-white shadow transform translate-x-5 transition-transform"></span>
+                                </button>
+                            </div>
+
+                            <!-- Defense 3: Zero-Trust NAC -->
+                            <div class="bg-[#060b19]/80 rounded-xl p-3 border border-slate-800 flex items-center justify-between gap-2">
+                                <div>
+                                    <div class="text-xs font-semibold text-white">3. Zero-Trust NAC</div>
+                                    <div id="status-txt-nac" class="text-[10.5px] text-emerald-400">เปิด: ตรวจ 802.1X / MFA</div>
+                                </div>
+                                <button id="sw-nac" onclick="toggleSecurityLayer('nac')" class="w-11 h-6 rounded-full bg-emerald-500 p-1 transition-colors flex items-center shrink-0">
+                                    <span id="kn-nac" class="w-4 h-4 rounded-full bg-white shadow transform translate-x-5 transition-transform"></span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- RIGHT 4 COLS: Deep Packet Inspection (DPI) Live X-Ray Panel -->
+                <div class="lg:col-span-4 flex flex-col gap-4">
+                    <div id="dpi-xray-card" class="frosted-card rounded-2xl p-5 flex-1 flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-center justify-between pb-3 border-b border-slate-800">
+                                <div class="flex items-center gap-2">
+                                    <div class="w-8 h-8 rounded-lg bg-cyan-500/20 border border-cyan-400/40 flex items-center justify-center text-cyan-300">
+                                        <i class="fa-solid fa-x-ray"></i>
+                                    </div>
+                                    <div>
+                                        <h3 class="text-sm font-bold text-white">Deep Packet Inspection (DPI)</h3>
+                                        <p class="text-[10.5px] text-cyan-300 font-mono">LIVE HEADER X-RAY ANALYZER</p>
+                                    </div>
+                                </div>
+                                <span id="dpi-verdict-badge" class="px-2.5 py-1 rounded-lg font-mono text-xs font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">
+                                    ALLOW
+                                </span>
+                            </div>
+
+                            <!-- Packet Header Fields -->
+                            <div class="mt-4 space-y-2.5 font-mono text-xs">
+                                <div class="bg-[#060b19]/90 p-2.5 rounded-xl border border-slate-800 flex justify-between items-center">
+                                    <span class="text-slate-400 text-[11px]">ประเภททราฟฟิก:</span>
+                                    <span id="dpi-type" class="text-white font-semibold">Corporate VPN Client</span>
+                                </div>
+                                <div class="bg-[#060b19]/90 p-2.5 rounded-xl border border-slate-800 flex justify-between items-center">
+                                    <span class="text-slate-400 text-[11px]">Source IP / MAC:</span>
+                                    <span id="dpi-src" class="text-sky-300">192.168.10.45 (Trusted)</span>
+                                </div>
+                                <div class="bg-[#060b19]/90 p-2.5 rounded-xl border border-slate-800 flex justify-between items-center">
+                                    <span class="text-slate-400 text-[11px]">Dest Port / Proto:</span>
+                                    <span id="dpi-proto" class="text-cyan-300">TCP:443 / TLS 1.3</span>
+                                </div>
+                                <div class="bg-[#060b19]/90 p-2.5 rounded-xl border border-slate-800 flex justify-between items-center">
+                                    <span class="text-slate-400 text-[11px]">Zero-Trust Token:</span>
+                                    <span id="dpi-token" class="text-emerald-400">VALID (mTLS + MFA)</span>
+                                </div>
+                                <div class="bg-[#060b19]/90 p-2.5 rounded-xl border border-slate-800">
+                                    <div class="text-slate-400 text-[10px] mb-1">Payload Signature Inspection:</div>
+                                    <div id="dpi-payload" class="text-[11px] text-slate-200 break-all">
+                                        GET /api/v2/vault/records HTTP/2 [Encrypted]
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Human-Readable Thai Explanation of Verdict -->
+                            <div class="mt-4 p-3 rounded-xl bg-slate-900/90 border border-slate-800">
+                                <div class="text-[11px] font-semibold text-cyan-300 mb-1">
+                                    <i class="fa-solid fa-gavel mr-1"></i> คำตัดสินของระบบรักษาความปลอดภัย:
+                                </div>
+                                <p id="dpi-reason" class="text-xs text-slate-300 leading-relaxed">
+                                    แพ็กเก็ตผ่านการยืนยันตัวตนแบบหลายขั้นตอน (MFA) และมีใบรับรองอุปกรณ์ถูกต้อง ระบบอนุญาตให้เข้าถึงข้อมูลใน Vault Server ได้อย่างปลอดภัย
+                                </p>
+                            </div>
+                        </div>
+
+                        <!-- Mini Audit Feed -->
+                        <div class="mt-4 pt-3 border-t border-slate-800">
+                            <div class="flex items-center justify-between text-[11px] text-slate-400 mb-1.5">
+                                <span>ประวัติการตรวจสอบล่าสุด (SIEM Audit)</span>
+                                <button onclick="clearAuditFeed()" class="hover:text-white">ล้าง</button>
+                            </div>
+                            <div id="dpi-audit-feed" class="h-24 overflow-y-auto font-mono text-[10.5px] space-y-1 bg-[#050914] p-2 rounded-lg border border-slate-800/80">
+                                <div class="text-emerald-400">[ALLOW] 192.168.10.45 -> Vault (mTLS Verified)</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SECTION 3: 3D HARDWARE EXPLODED VIEW & COMPONENT INSPECTOR (5 MODELS) -->
+    <!-- ===================================================================== -->
+    <section id="hardware-3d-section" class="px-4 md:px-8 py-10">
+        <div class="max-w-7xl mx-auto">
+            <!-- Section Header & Device Tabs -->
+            <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-4 mb-5">
+                <div>
+                    <span class="text-xs font-mono uppercase tracking-widest text-cyan-400">03 // 3D HARDWARE TEARDOWN & ARCHITECTURE</span>
+                    <h2 class="text-xl md:text-2xl font-bold text-white mt-1 flex items-center gap-2.5">
+                        <i class="fa-solid fa-cubes text-cyan-400"></i>
+                        จำลองโมเดลอุปกรณ์เครือข่าย 3 มิติแบบแยกส่วน (3D Exploded View — 5 รุ่น)
+                    </h2>
+                    <p class="text-xs md:text-sm text-slate-400 mt-0.5">
+                        หมุนดูรอบอุปกรณ์ แยกชิ้นส่วนภายใน และคลิกที่ชิ้นส่วน 3D แต่ละชิ้นเพื่อซูมดูสเปกและหน้าที่ด้านความปลอดภัย
+                    </p>
+                </div>
+
+                <!-- 5 Enterprise Hardware Device Switcher Tabs -->
+                <div class="flex flex-wrap gap-2 text-xs">
+                    <button onclick="switch3DDevice('ngfw')" id="tab-3d-ngfw" class="px-3.5 py-2 rounded-xl font-semibold bg-gradient-to-r from-sky-500/25 to-cyan-500/25 text-cyan-200 border border-cyan-400/60 shadow-md transition flex items-center gap-1.5">
+                        <i class="fa-solid fa-shield-halved text-amber-400"></i> 1. Next-Gen Firewall
+                    </button>
+                    <button onclick="switch3DDevice('switch')" id="tab-3d-switch" class="px-3.5 py-2 rounded-xl font-medium bg-slate-900/80 text-slate-300 hover:text-white border border-slate-700 transition flex items-center gap-1.5">
+                        <i class="fa-solid fa-network-wired text-emerald-400"></i> 2. Core L3 Switch
+                    </button>
+                    <button onclick="switch3DDevice('server')" id="tab-3d-server" class="px-3.5 py-2 rounded-xl font-medium bg-slate-900/80 text-slate-300 hover:text-white border border-slate-700 transition flex items-center gap-1.5">
+                        <i class="fa-solid fa-server text-indigo-400"></i> 3. Enterprise Server
+                    </button>
+                    <button onclick="switch3DDevice('router')" id="tab-3d-router" class="px-3.5 py-2 rounded-xl font-medium bg-slate-900/80 text-slate-300 hover:text-white border border-slate-700 transition flex items-center gap-1.5">
+                        <i class="fa-solid fa-route text-sky-400"></i> 4. Border Router & VPN
+                    </button>
+                    <button onclick="switch3DDevice('ap')" id="tab-3d-ap" class="px-3.5 py-2 rounded-xl font-medium bg-slate-900/80 text-slate-300 hover:text-white border border-slate-700 transition flex items-center gap-1.5">
+                        <i class="fa-solid fa-wifi text-teal-400"></i> 5. Wi-Fi 7 Secure AP
+                    </button>
+                </div>
+            </div>
+
+            <!-- Main 3D Stage & Component Inspector Split Layout -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+                
+                <!-- LEFT 8 COLS: 3D WebGL Viewport + Explode Slider & Quick-Select Part Pills -->
+                <div class="lg:col-span-8 flex flex-col gap-3.5">
+                    <div id="hardware-3d-viewport">
+                        <!-- Top Controls Overlay inside 3D Viewport -->
+                        <div class="absolute top-3 left-3 right-3 z-10 flex flex-wrap items-center justify-between gap-2 pointer-events-none">
+                            <div class="flex items-center gap-2 pointer-events-auto">
+                                <button id="btn-explode-toggle" onclick="toggleExplodeView()" class="px-4 py-2 rounded-xl font-semibold text-xs bg-gradient-to-r from-cyan-500 to-emerald-500 hover:from-cyan-400 hover:to-emerald-400 text-slate-950 shadow-lg shadow-cyan-500/25 transition flex items-center gap-2">
+                                    <i id="icon-explode-toggle" class="fa-solid fa-up-right-and-down-left-from-center"></i>
+                                    <span id="txt-explode-toggle">แยกส่วนประกอบ (Explode View)</span>
+                                </button>
+                                <button onclick="reset3DCamera()" class="px-3.5 py-2 rounded-xl font-medium text-xs bg-[#060b19]/90 hover:bg-slate-800 text-cyan-200 border border-cyan-500/40 backdrop-blur-md transition flex items-center gap-1.5">
+                                    <i class="fa-solid fa-compress"></i> รีเซ็ตมุมกล้อง
+                                </button>
+                            </div>
+
+                            <!-- Explode Distance Slider -->
+                            <div class="pointer-events-auto bg-[#060b19]/90 backdrop-blur-md border border-cyan-500/35 rounded-xl px-3.5 py-1.5 flex items-center gap-3 text-xs">
+                                <span class="text-slate-300 text-[11px] whitespace-nowrap">ระยะแยกชิ้นส่วน:</span>
+                                <input type="range" id="explode-slider" min="0" max="100" value="0" oninput="onExplodeSliderChange(this.value)" class="w-24 sm:w-32 h-1.5 bg-slate-700 rounded-lg appearance-none cursor-pointer accent-cyan-400">
+                                <span id="explode-pct-label" class="font-mono text-cyan-300 w-9 text-right">0%</span>
+                            </div>
+                        </div>
+
+                        <!-- Fallback Notice if WebGL/CDN unavailable -->
+                        <div id="hw-3d-status-msg" class="hidden absolute inset-0 z-30 flex items-center justify-center bg-[#060b19]/90 text-center p-6">
+                            <div class="max-w-md space-y-2">
+                                <i class="fa-solid fa-triangle-exclamation text-amber-400 text-2xl"></i>
+                                <p class="text-sm font-semibold text-white">กำลังโหลดโมเดล 3 มิติ (Three.js WebGL)</p>
+                                <p class="text-xs text-slate-400">กรุณาตรวจสอบการเชื่อมต่ออินเทอร์เน็ตเพื่อโหลดไลบรารีแสดงผล 3 มิติ</p>
+                            </div>
+                        </div>
+
+                        <!-- Hover Part Tooltip inside 3D Canvas -->
+                        <div id="hw-3d-tooltip" class="hidden absolute z-20 pointer-events-none px-3 py-1.5 rounded-lg bg-[#060b19]/95 border border-cyan-400/70 text-xs font-medium text-white shadow-xl backdrop-blur-md">
+                            ชื่อชิ้นส่วน
+                        </div>
+
+                        <!-- Bottom Interaction Instruction Bar -->
+                        <div class="absolute bottom-3 left-3 right-3 z-10 flex flex-wrap items-center justify-between gap-2 pointer-events-none">
+                            <div class="bg-[#060b19]/85 backdrop-blur-md border border-slate-800 rounded-xl px-3 py-1.5 text-[11px] text-slate-300 flex items-center gap-2">
+                                <i class="fa-solid fa-hand-pointer text-amber-400"></i>
+                                <span><b>คลิกที่ชิ้นส่วน 3D</b> เพื่อซูมเข้าไปดูรายละเอียด • ลากเมาส์ซ้ายเพื่อหมุน 360° • หมุนลูกกลิ้งเพื่อซูม</span>
+                            </div>
+                            <div id="hw-active-device-badge" class="bg-[#060b19]/85 backdrop-blur-md border border-cyan-500/30 rounded-xl px-3 py-1.5 font-mono text-[11px] text-cyan-300">
+                                MODEL: NGFW-9000X (1U)
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Quick-Select Part Pills (Alternative click-to-zoom trigger) -->
+                    <div class="frosted-card rounded-2xl p-3.5">
+                        <div class="text-[11px] font-semibold text-cyan-300 mb-2 flex items-center justify-between">
+                            <span><i class="fa-solid fa-crosshairs mr-1.5 text-emerald-400"></i>เลือกชิ้นส่วนเพื่อซูมกล้องเข้าไปดูโดยตรง (Quick Zoom Parts):</span>
+                            <span id="hw-module-count-badge" class="text-[10px] text-slate-400 font-mono">6 MODULES</span>
+                        </div>
+                        <div id="part-pills-container" class="flex flex-wrap gap-2">
+                            <!-- Populated dynamically via JS -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- RIGHT 4 COLS: Selected 3D Component Detail Inspector Card -->
+                <div class="lg:col-span-4 flex flex-col">
+                    <div id="hw-inspector-card" class="frosted-card rounded-2xl p-5 flex-1 flex flex-col justify-between">
+                        <div>
+                            <!-- Component Header -->
+                            <div class="flex items-start justify-between gap-2 pb-3.5 border-b border-slate-800">
+                                <div class="flex items-center gap-3">
+                                    <div id="hw-insp-icon-box" class="w-10 h-10 rounded-xl bg-cyan-500/20 border border-cyan-400/40 flex items-center justify-center text-cyan-300 shrink-0">
+                                        <i id="hw-insp-icon" class="fa-solid fa-microchip text-lg"></i>
+                                    </div>
+                                    <div>
+                                        <span id="hw-insp-category" class="text-[10px] font-mono uppercase tracking-wider text-amber-400">
+                                            HARDWARE SECURITY ENGINE
+                                        </span>
+                                        <h3 id="hw-insp-name" class="text-base font-bold text-white leading-snug">
+                                            หน่วยประมวลผล Crypto & IPS ASIC
+                                        </h3>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Technical Specs Grid -->
+                            <div class="grid grid-cols-2 gap-2.5 my-3.5 font-mono text-xs">
+                                <div class="bg-[#060b19]/90 p-2.5 rounded-xl border border-slate-800">
+                                    <div class="text-[10px] text-slate-400">สถาปัตยกรรม / สเปก</div>
+                                    <div id="hw-insp-spec" class="text-cyan-300 font-semibold mt-0.5 text-[11.5px]">Custom NPU + AES-NI</div>
+                                </div>
+                                <div class="bg-[#060b19]/90 p-2.5 rounded-xl border border-slate-800">
+                                    <div class="text-[10px] text-slate-400">ความเสถียร / สำรอง</div>
+                                    <div id="hw-insp-redundancy" class="text-emerald-400 font-semibold mt-0.5 text-[11.5px]">Hardware Bypass</div>
+                                </div>
+                            </div>
+
+                            <!-- Detailed Thai Functional & Security Description -->
+                            <div class="space-y-3 text-xs leading-relaxed">
+                                <div>
+                                    <h4 class="font-semibold text-cyan-300 mb-1 flex items-center gap-1.5">
+                                        <i class="fa-solid fa-screwdriver-wrench"></i> หน้าที่การทำงานของชิ้นส่วน
+                                    </h4>
+                                    <p id="hw-insp-desc" class="text-slate-300 text-[12px]">
+                                        ชิปประมวลผลเฉพาะทางที่ออกแบบมาเพื่อถอดรหัสทราฟฟิก SSL/TLS 1.3 และสแกนหาลายเซ็นมัลแวร์ (Deep Packet Inspection) ด้วยความเร็วระดับฮาร์ดแวร์โดยไม่ทำให้เครือข่ายหน่วง
+                                    </p>
+                                </div>
+
+                                <div class="bg-[#060b19]/85 rounded-xl p-3 border border-emerald-500/25">
+                                    <h4 class="font-semibold text-emerald-400 mb-1.5 flex items-center gap-1.5 text-[11.5px]">
+                                        <i class="fa-solid fa-shield-halved"></i> บทบาทด้านความปลอดภัย (Security Role)
+                                    </h4>
+                                    <ul id="hw-insp-security" class="space-y-1 text-[11px] text-slate-300 list-disc list-inside">
+                                        <li>เร่งความเร็วการเข้ารหัส IPsec VPN และ SSL Inspection</li>
+                                        <li>ป้องกันการโจมตี DDoS และ Exploit ระดับแพ็กเก็ตทันที</li>
+                                        <li>แยกวงจรประมวลผลออกจาก CPU หลักเพื่อป้องกันระบบค้าง</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Bottom Zoom Action Button -->
+                        <div class="mt-4 pt-3 border-t border-slate-800 flex items-center justify-between gap-2">
+                            <button onclick="zoomToCurrentSelectedPart()" class="flex-1 py-2.5 px-3 rounded-xl font-semibold text-xs bg-cyan-500/20 hover:bg-cyan-500/30 text-cyan-200 border border-cyan-400/40 transition flex items-center justify-center gap-1.5">
+                                <i class="fa-solid fa-magnifying-glass-plus"></i> ซูมไปที่ชิ้นส่วนนี้อีกครั้ง
+                            </button>
+                            <button onclick="reset3DCamera()" class="py-2.5 px-3 rounded-xl font-medium text-xs bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-700 transition" title="กลับสู่มุมมองภาพรวม">
+                                <i class="fa-solid fa-expand"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SECTION 4: INTERACTIVE SECURITY PROTOCOLS & ENCRYPTION MATRIX         -->
+    <!-- ===================================================================== -->
+    <section id="protocol-matrix" class="px-4 md:px-8 py-12">
+        <div class="max-w-7xl mx-auto">
+            <div class="frosted-card rounded-3xl p-6 md:p-8">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
+                    <div>
+                        <span class="text-xs font-mono uppercase tracking-widest text-emerald-400">04 // CRYPTOGRAPHY & STANDARDS MATRIX</span>
+                        <h2 class="text-xl md:text-2xl font-bold text-white mt-1">
+                            ตารางเปรียบเทียบโปรโตคอลและมาตรฐานความปลอดภัยเครือข่าย
+                        </h2>
+                        <p class="text-xs md:text-sm text-slate-400 mt-0.5">
+                            เลือกกรองตามหมวดหมู่การใช้งานเพื่อดูมาตรฐานการเข้ารหัสและระดับชั้นการทำงาน (OSI Layer)
+                        </p>
+                    </div>
+
+                    <!-- Category Filter Buttons -->
+                    <div class="flex flex-wrap gap-2 text-xs">
+                        <button onclick="filterProtocols('all')" id="flt-all" class="px-3.5 py-2 rounded-xl font-semibold bg-cyan-500/25 text-cyan-200 border border-cyan-400/50 transition">
+                            ทั้งหมด (5)
+                        </button>
+                        <button onclick="filterProtocols('transport')" id="flt-transport" class="px-3.5 py-2 rounded-xl font-medium bg-slate-900/80 text-slate-300 hover:text-white border border-slate-700 transition">
+                            การเข้ารหัสสื่อสาร
+                        </button>
+                        <button onclick="filterProtocols('access')" id="flt-access" class="px-3.5 py-2 rounded-xl font-medium bg-slate-900/80 text-slate-300 hover:text-white border border-slate-700 transition">
+                            ควบคุมการเข้าถึง & แยกวง
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Responsive Interactive Table -->
+                <div class="overflow-x-auto rounded-2xl border border-slate-800">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="bg-[#070e21] text-cyan-300 text-xs uppercase font-mono border-b border-slate-800">
+                                <th class="py-3.5 px-4">โปรโตคอล / มาตรฐาน</th>
+                                <th class="py-3.5 px-4">ระดับชั้น (OSI)</th>
+                                <th class="py-3.5 px-4">อัลกอริทึมเข้ารหัส</th>
+                                <th class="py-3.5 px-4">หน้าที่และจุดเด่นด้านความปลอดภัย</th>
+                                <th class="py-3.5 px-4">ความแข็งแกร่ง</th>
+                            </tr>
+                        </thead>
+                        <tbody id="protocol-table-body" class="divide-y divide-slate-800/80 text-xs md:text-[13px] bg-[#060b19]/60">
+                            <!-- Populated via JavaScript -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="mt-auto py-8 px-4 border-t border-cyan-500/20 bg-[#040813]/90">
+        <div class="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-4 text-xs">
+            <div class="text-center md:text-left">
+                <div class="font-bold text-white text-sm flex items-center justify-center md:justify-start gap-2">
+                    <i class="fa-solid fa-vault text-cyan-400"></i>
+                    <span>NetVault Zero-Trust Lab — สื่อการเรียนรู้และห้องปฏิบัติการจำลองระบบความปลอดภัยเครือข่ายองค์กร</span>
+                </div>
+                <p class="text-slate-400 mt-1">
+                    พัฒนาด้วย HTML5, Tailwind CSS, Canvas 2.5D และ Three.js WebGL 3D (พร้อมใช้งานบน GitHub Pages)
+                </p>
+            </div>
+            <div class="frosted-emerald px-5 py-3 rounded-2xl text-center md:text-right">
+                <div class="text-[10px] font-mono uppercase tracking-wider text-emerald-400">PROJECT AUTHOR / DEVELOPER</div>
+                <div class="text-sm font-bold text-white mt-0.5">นาย อิมรอน โต๊ะเอียด</div>
+                <div class="text-xs font-mono text-cyan-300">รหัสนักศึกษา: 6901030908045</div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- ===================================================================== -->
+    <!-- JAVASCRIPT ENGINE: ISOMETRIC BACKGROUND + ZERO-TRUST LAB + 3D + TABLE -->
+    <!-- ===================================================================== -->
+    <script>
+        /* =================================================================
+           1. QUANTUM BLUEPRINT ISOMETRIC BACKGROUND + RADAR WAVE ENGINE
+        ================================================================= */
+        const bgCanvas = document.getElementById('quantum-bg-canvas');
+        const bgCtx = bgCanvas ? bgCanvas.getContext('2d') : null;
+        let bgWidth = 0;
+        let bgHeight = 0;
+        let mousePos = { x: -9999, y: -9999 };
+        let radarWaves = [];
+
+        function resizeQuantumBg() {
+            if (!bgCanvas) return;
+            bgWidth = bgCanvas.width = window.innerWidth;
+            bgHeight = bgCanvas.height = window.innerHeight;
+        }
+
+        window.addEventListener('mousemove', (e) => {
+            mousePos.x = e.clientX;
+            mousePos.y = e.clientY;
+            if (Math.random() < 0.08) {
+                radarWaves.push({
+                    x: e.clientX,
+                    y: e.clientY,
+                    radius: 8,
+                    maxRadius: 180,
+                    alpha: 0.35,
+                    color: '56, 189, 248'
+                });
+            }
+        });
+
+        function triggerRadarPulse(x, y, rgbColor = '16, 185, 129') {
+            radarWaves.push({
+                x: x,
+                y: y,
+                radius: 10,
+                maxRadius: 280,
+                alpha: 0.65,
+                color: rgbColor
+            });
+        }
+
+        let gridOffset = 0;
+        function drawIsometricGrid() {
+            if (!bgCtx) return;
+            bgCtx.clearRect(0, 0, bgWidth, bgHeight);
+
+            gridOffset = (gridOffset + 0.25) % 60;
+            const tileW = 60;
+            const tileH = 34;
+
+            bgCtx.lineWidth = 1;
+            for (let y = -tileH * 2; y < bgHeight + tileH * 2; y += tileH) {
+                for (let x = -tileW * 2; x < bgWidth + tileW * 2; x += tileW) {
+                    const cx = x + ((Math.floor(y / tileH) % 2) * (tileW / 2)) + gridOffset * 0.5;
+                    const cy = y;
+
+                    const dist = Math.hypot(cx - mousePos.x, cy - mousePos.y);
+                    const glow = Math.max(0, 1 - dist / 220);
+
+                    bgCtx.strokeStyle = glow > 0.05
+                        ? `rgba(56, 189, 248, ${0.06 + glow * 0.26})`
+                        : 'rgba(56, 189, 248, 0.045)';
+
+                    bgCtx.beginPath();
+                    bgCtx.moveTo(cx, cy - tileH / 2);
+                    bgCtx.lineTo(cx + tileW / 2, cy);
+                    bgCtx.lineTo(cx, cy + tileH / 2);
+                    bgCtx.lineTo(cx - tileW / 2, cy);
+                    bgCtx.closePath();
+                    bgCtx.stroke();
+
+                    if (glow > 0.25) {
+                        bgCtx.fillStyle = `rgba(16, 185, 129, ${glow * 0.45})`;
+                        bgCtx.beginPath();
+                        bgCtx.arc(cx, cy, 1.8, 0, Math.PI * 2);
+                        bgCtx.fill();
+                    }
+                }
+            }
+
+            for (let i = radarWaves.length - 1; i >= 0; i--) {
+                const w = radarWaves[i];
+                w.radius += 2.6;
+                w.alpha -= 0.008;
+
+                if (w.alpha <= 0 || w.radius >= w.maxRadius) {
+                    radarWaves.splice(i, 1);
+                    continue;
+                }
+
+                bgCtx.strokeStyle = `rgba(${w.color}, ${w.alpha})`;
+                bgCtx.lineWidth = 1.5;
+                bgCtx.beginPath();
+                bgCtx.arc(w.x, w.y, w.radius, 0, Math.PI * 2);
+                bgCtx.stroke();
+            }
+
+            requestAnimationFrame(drawIsometricGrid);
+        }
+
+        /* =================================================================
+           2. ZONE ARCHITECTURE DATA & INTERACTIVE DRAWER
+        ================================================================= */
+        const zoneDetails = {
+            edge: {
+                badge: "ZONE 01 • PERIMETER GATEWAY",
+                protocol: "BGP-4 / RPKI / IPsec",
+                title: "Edge Gateway & BGP Router (เราเตอร์ชายแดนและการจัดการเส้นทางอินเทอร์เน็ต)",
+                desc: "ทำหน้าที่เป็นประตูเชื่อมต่อระหว่างเครือข่ายภายในองค์กรกับผู้ให้บริการอินเทอร์เน็ตหลายราย (Multi-Homing ISP) ใช้โปรโตคอล BGP เพื่อเลือกเส้นทางที่เร็วและเสถียรที่สุด พร้อมตรวจสอบความถูกต้องของเส้นทางด้วย RPKI ป้องกันการดักจับทราฟฟิก (BGP Hijacking)",
+                features: [
+                    "RPKI Route Origin Validation ป้องกันการปลอมแปลงเส้นทาง IP",
+                    "Stateless ACL & Geo-IP Blocking กรองทราฟฟิกจากแหล่งเสี่ยง",
+                    "Hardware-Accelerated IPsec VPN สำหรับเชื่อมต่อสาขาย่อย"
+                ]
+            },
+            waf: {
+                badge: "ZONE 02 • APPLICATION FILTER & LOAD BALANCER",
+                protocol: "HTTP/3 / TLS 1.3 / OWASP CRS",
+                title: "WAF & Load Balancer (ไฟร์วอลล์เว็บแอปพลิเคชันและตัวกระจายโหลด)",
+                desc: "ทำหน้าที่ถอดรหัสและตรวจสอบเนื้อหาของคำขอระดับแอปพลิเคชัน (Layer 7 Inspection) เพื่อดักจับการโจมตีเจาะฐานข้อมูล (SQL Injection) หรือการฝังสคริปต์ (XSS) พร้อมควบคุมอัตราการส่งคำขอ (Rate Limiting) เพื่อป้องกันทราฟฟิกถล่มเซิร์ฟเวอร์",
+                features: [
+                    "OWASP Core Rule Set ป้องกันช่องโหว่เว็บแอปพลิเคชันแบบเรียลไทม์",
+                    "Adaptive Rate Limiting & Bot Mitigation สกัดกั้นฝูง Botnet",
+                    "SSL/TLS Offloading & Load Balancing กระจายโหลดให้เซิร์ฟเวอร์เสถียร"
+                ]
+            },
+            nac: {
+                badge: "ZONE 03 • ZERO-TRUST IDENTITY BROKER",
+                protocol: "IEEE 802.1X / EAP-TLS / FIDO2",
+                title: "Zero-Trust Broker & NAC (ระบบควบคุมการเข้าถึงและยืนยันตัวตนอุปกรณ์)",
+                desc: "หัวใจสำคัญของแนวคิด 'ไม่เชื่อใจใครทั้งสิ้นจนกว่าจะพิสูจน์ตัวตน' ตรวจสอบทั้งตัวตนผู้ใช้งาน (MFA) และใบรับรองความปลอดภัยของอุปกรณ์ (Device Posture) หากพบเครื่องแปลกปลอมหรือเครื่องที่ไม่ได้อัปเดตแพตช์ จะถูกแยกไปยัง Quarantine VLAN ทันที",
+                features: [
+                    "IEEE 802.1X Port-Based Authentication ตรวจสอบใบรับรองทุกพอร์ต",
+                    "Dynamic Quarantine VLAN แยกกักกันอุปกรณ์ที่ไม่ผ่านเกณฑ์ทันที",
+                    "Continuous Session Verification ตรวจสอบสิทธิ์ซ้ำตลอดการเชื่อมต่อ"
+                ]
+            },
+            vault: {
+                badge: "ZONE 04 • AIR-GAPPED DATA VAULT & SIEM",
+                protocol: "AES-256-GCM / HSM / Micro-Segmentation",
+                title: "Air-Gapped Vault & SIEM (คลังข้อมูลความลับสูงสุดและศูนย์วิเคราะห์เหตุการณ์)",
+                desc: "พื้นที่จัดเก็บฐานข้อมูลสำคัญที่สุดขององค์กรที่ถูกตัดขาดจากการเข้าถึงโดยตรง (Micro-Segmentation) อนุญาตเฉพาะทราฟฟิกที่ผ่านการรับรองจาก Zero-Trust Broker เท่านั้น พร้อมเข้ารหัสข้อมูลด้วยกุญแจจาก Hardware Security Module (HSM)",
+                features: [
+                    "Micro-Segmentation & Zero-Trust Policy บล็อกการเคลื่อนที่แนวขวาง",
+                    "Immutable Storage Snapshot ป้องกันการเข้ารหัสเรียกค่าไถ่ (Ransomware)",
+                    "AI-Driven SIEM Correlation วิเคราะห์และแจ้งเตือนความผิดปกติในเสี้ยววินาที"
+                ]
+            }
+        };
+
+        function selectZoneCard(zoneKey) {
+            const data = zoneDetails[zoneKey];
+            if (!data) return;
+
+            ['edge', 'waf', 'nac', 'vault'].forEach(k => {
+                const el = document.getElementById(`card-${k}`);
+                if (el) el.classList.toggle('zone-card-active', k === zoneKey);
+            });
+
+            document.getElementById('zd-badge').textContent = data.badge;
+            document.getElementById('zd-protocol').textContent = data.protocol;
+            document.getElementById('zd-title').textContent = data.title;
+            document.getElementById('zd-desc').textContent = data.desc;
+
+            const listEl = document.getElementById('zd-features');
+            listEl.innerHTML = '';
+            data.features.forEach(feat => {
+                const li = document.createElement('li');
+                li.textContent = feat;
+                listEl.appendChild(li);
+            });
+        }
+
+        /* =================================================================
+           3. ZERO-TRUST PACKET INSPECTOR & ACCESS CONTROL LAB (2.5D CANVAS)
+        ================================================================= */
+        const simCanvas = document.getElementById('iso-sim-canvas');
+        const simCtx = simCanvas ? simCanvas.getContext('2d') : null;
+        let simW = 0;
+        let simH = 0;
+
+        const labState = {
+            defenses: {
+                waf: true,
+                rate: true,
+                nac: true
+            },
+            autoTraffic: true,
+            stats: {
+                allow: 0,
+                drop: 0,
+                quarantine: 0
+            },
+            vaultCompromised: false,
+            packets: [],
+            ripples: []
+        };
+
+        const nodes = {
+            source:     { rx: 0.10, ry: 0.50, label: "1. Client / WAN", sub: "จุดเริ่มต้นคำขอ", color: "#38bdf8", icon: "🌐" },
+            waf:        { rx: 0.34, ry: 0.50, label: "2. WAF & Rate LB", sub: "ตรวจ Layer 7", color: "#06b6d4", icon: "🛡️" },
+            nac:        { rx: 0.60, ry: 0.50, label: "3. Zero-Trust NAC", sub: "ตรวจ 802.1X/MFA", color: "#10b981", icon: "🔐" },
+            vault:      { rx: 0.87, ry: 0.34, label: "4. Air-Gapped Vault", sub: "คลังข้อมูลองค์กร", color: "#6366f1", icon: "🗄️" },
+            quarantine: { rx: 0.60, ry: 0.82, label: "Quarantine VLAN", sub: "โซนกักกันอุปกรณ์", color: "#f59e0b", icon: "🚧" }
+        };
+
+        function resizeSimCanvas() {
+            if (!simCanvas) return;
+            const rect = simCanvas.parentElement.getBoundingClientRect();
+            simW = simCanvas.width = rect.width;
+            simH = simCanvas.height = rect.height;
+        }
+
+        const scenarioTemplates = {
+            valid: {
+                name: "Corporate VPN Client",
+                color: "#10b981",
+                src: "192.168.10.45 (MAC Verified)",
+                proto: "TCP:443 / TLS 1.3 (mTLS)",
+                token: "VALID (FIDO2 + 802.1X)",
+                payload: "GET /api/v2/vault/finance-summary HTTP/2 [Encrypted]",
+                category: "valid"
+            },
+            rogue: {
+                name: "Unmanaged BYOD Laptop",
+                color: "#f59e0b",
+                src: "172.16.88.201 (Unknown MAC)",
+                proto: "TCP:445 / SMBv3 Probe",
+                token: "MISSING (No Device Cert)",
+                payload: "AUTH_REQ: NTLMv2 Handshake [Unverified Endpoint]",
+                category: "rogue"
+            },
+            sqli: {
+                name: "SQL Injection / XSS Exploit",
+                color: "#f43f5e",
+                src: "185.220.101.4 (Tor Exit Node)",
+                proto: "HTTPS:443 / Malformed POST",
+                token: "FORGED / INVALID",
+                payload: "POST /login user=' OR 1=1; DROP TABLE vault_keys;--",
+                category: "sqli"
+            },
+            spike: {
+                name: "Botnet HTTP Flood Spike",
+                color: "#f43f5e",
+                src: "45.133.1.92 (Botnet Cluster)",
+                proto: "HTTP/2 Flood (18,500 req/s)",
+                token: "NONE (Automated Script)",
+                payload: "GET /api/search?q=flood_burst_99812 [Rate Exceeded]",
+                category: "spike"
+            }
+        };
+
+        function dispatchScenario(typeKey) {
+            const tpl = scenarioTemplates[typeKey];
+            if (!tpl) return;
+
+            const count = typeKey === 'spike' ? 4 : 1;
+            for (let i = 0; i < count; i++) {
+                labState.packets.push({
+                    ...tpl,
+                    stage: 0,
+                    t: -i * 0.22,
+                    speed: typeKey === 'spike' ? 0.022 : 0.015,
+                    x: nodes.source.rx * simW,
+                    y: nodes.source.ry * simH,
+                    verdict: null
+                });
+            }
+        }
+
+        function toggleSecurityLayer(layer) {
+            labState.defenses[layer] = !labState.defenses[layer];
+            const isOn = labState.defenses[layer];
+
+            const sw = document.getElementById(`sw-${layer}`);
+            const kn = document.getElementById(`kn-${layer}`);
+            const txt = document.getElementById(`status-txt-${layer}`);
+
+            if (isOn) {
+                sw.classList.replace('bg-slate-600', 'bg-emerald-500');
+                kn.classList.replace('translate-x-0', 'translate-x-5');
+                txt.className = "text-[10.5px] text-emerald-400";
+                if (layer === 'waf') txt.textContent = "เปิด: กรอง SQLi / XSS";
+                if (layer === 'rate') txt.textContent = "เปิด: กัน Botnet Flood";
+                if (layer === 'nac') txt.textContent = "เปิด: ตรวจ 802.1X / MFA";
+            } else {
+                sw.classList.replace('bg-emerald-500', 'bg-slate-600');
+                kn.classList.replace('translate-x-5', 'translate-x-0');
+                txt.className = "text-[10.5px] text-rose-400 font-semibold";
+                txt.textContent = "ปิดการใช้งาน (Bypass)";
+            }
+
+            if (labState.defenses.waf && labState.defenses.rate && labState.defenses.nac) {
+                resetVaultStatus();
+            }
+        }
+
+        function resetAllDefenses() {
+            ['waf', 'rate', 'nac'].forEach(layer => {
+                if (!labState.defenses[layer]) toggleSecurityLayer(layer);
+            });
+            resetVaultStatus();
+        }
+
+        function toggleAutoTraffic(checked) {
+            labState.autoTraffic = checked;
+        }
+
+        function clearAuditFeed() {
+            const feed = document.getElementById('dpi-audit-feed');
+            if (feed) feed.innerHTML = '';
+        }
+
+        function updateDPIInspector(pkt, verdict, reasonText) {
+            document.getElementById('dpi-type').textContent = pkt.name;
+            document.getElementById('dpi-src').textContent = pkt.src;
+            document.getElementById('dpi-proto').textContent = pkt.proto;
+            document.getElementById('dpi-token').textContent = pkt.token;
+            document.getElementById('dpi-payload').textContent = pkt.payload;
+            document.getElementById('dpi-reason').textContent = reasonText;
+
+            const badge = document.getElementById('dpi-verdict-badge');
+            const feed = document.getElementById('dpi-audit-feed');
+            const entry = document.createElement('div');
+
+            if (verdict === 'ALLOW') {
+                badge.textContent = 'ALLOW';
+                badge.className = 'px-2.5 py-1 rounded-lg font-mono text-xs font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40';
+                entry.className = 'text-emerald-400';
+                entry.textContent = `[ALLOW] ${pkt.name} -> เข้าถึง Vault สำเร็จ`;
+                triggerRadarPulse(window.innerWidth * 0.5, window.innerHeight * 0.5, '16, 185, 129');
+            } else if (verdict === 'QUARANTINE') {
+                badge.textContent = 'QUARANTINE';
+                badge.className = 'px-2.5 py-1 rounded-lg font-mono text-xs font-bold bg-amber-500/20 text-amber-300 border border-amber-500/40';
+                entry.className = 'text-amber-400';
+                entry.textContent = `[QUARANTINE] ${pkt.name} -> กักกันที่ VLAN 999`;
+                triggerRadarPulse(window.innerWidth * 0.5, window.innerHeight * 0.5, '245, 158, 11');
+            } else if (verdict === 'DROP') {
+                badge.textContent = 'DROP';
+                badge.className = 'px-2.5 py-1 rounded-lg font-mono text-xs font-bold bg-rose-500/20 text-rose-300 border border-rose-500/40';
+                entry.className = 'text-rose-400';
+                entry.textContent = `[DROP] ${pkt.name} -> สกัดกั้นแพ็กเก็ตทันที`;
+                triggerRadarPulse(window.innerWidth * 0.5, window.innerHeight * 0.5, '244, 63, 94');
+            } else if (verdict === 'BREACH') {
+                badge.textContent = 'BREACH!';
+                badge.className = 'px-2.5 py-1 rounded-lg font-mono text-xs font-bold bg-rose-600 text-white border border-rose-300 animate-pulse';
+                entry.className = 'text-rose-500 font-bold';
+                entry.textContent = `[CRITICAL] ${pkt.name} ทะลุเข้าถึง Vault!`;
+            }
+
+            if (feed) {
+                feed.insertBefore(entry, feed.firstChild);
+                if (feed.children.length > 25) feed.removeChild(feed.lastChild);
+            }
+        }
+
+        function triggerVaultBreach() {
+            labState.vaultCompromised = true;
+            const pill = document.getElementById('lab-status-pill');
+            const dot = document.getElementById('lab-dot');
+            const stateTxt = document.getElementById('lab-vault-state');
+
+            pill.className = 'frosted-alert rounded-2xl px-4 py-2.5 flex flex-wrap items-center gap-4 text-xs transition-all';
+            dot.className = 'w-2.5 h-2.5 rounded-full bg-rose-500 animate-ping';
+            stateTxt.textContent = 'แจ้งเตือน: ระบบป้องกันถูกปิด (EXPOSED)';
+            stateTxt.className = 'font-bold text-rose-400';
+        }
+
+        function resetVaultStatus() {
+            labState.vaultCompromised = false;
+            const pill = document.getElementById('lab-status-pill');
+            const dot = document.getElementById('lab-dot');
+            const stateTxt = document.getElementById('lab-vault-state');
+
+            pill.className = 'frosted-card rounded-2xl px-4 py-2.5 flex flex-wrap items-center gap-4 text-xs transition-all';
+            dot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-400 animate-ping';
+            stateTxt.textContent = 'ปลอดภัย (SEALED & VERIFIED)';
+            stateTxt.className = 'font-bold text-emerald-400';
+        }
+
+        function spawnRipple(x, y, color) {
+            labState.ripples.push({ x, y, r: 6, maxR: 48, alpha: 0.9, color });
+        }
+
+        function drawIsometricPlatform(ctx, cx, cy, label, sub, color, isAlert = false) {
+            const w = 52;
+            const h = 28;
+
+            ctx.save();
+            ctx.beginPath();
+            ctx.moveTo(cx, cy - h);
+            ctx.lineTo(cx + w, cy);
+            ctx.lineTo(cx, cy + h);
+            ctx.lineTo(cx - w, cy);
+            ctx.closePath();
+
+            ctx.fillStyle = isAlert ? 'rgba(244, 63, 94, 0.25)' : 'rgba(15, 28, 56, 0.92)';
+            ctx.fill();
+            ctx.lineWidth = 2;
+            ctx.strokeStyle = isAlert ? '#f43f5e' : color;
+            ctx.stroke();
+
+            ctx.beginPath();
+            ctx.moveTo(cx - w, cy);
+            ctx.lineTo(cx, cy + h);
+            ctx.lineTo(cx, cy + h + 10);
+            ctx.lineTo(cx - w, cy + 10);
+            ctx.closePath();
+            ctx.fillStyle = 'rgba(6, 12, 28, 0.95)';
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.beginPath();
+            ctx.moveTo(cx + w, cy);
+            ctx.lineTo(cx, cy + h);
+            ctx.lineTo(cx, cy + h + 10);
+            ctx.lineTo(cx + w, cy + 10);
+            ctx.closePath();
+            ctx.fillStyle = 'rgba(10, 18, 40, 0.95)';
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.font = 'bold 12px Prompt, sans-serif';
+            ctx.fillStyle = '#ffffff';
+            ctx.textAlign = 'center';
+            ctx.fillText(label, cx, cy - 36);
+
+            ctx.font = '10px Prompt, sans-serif';
+            ctx.fillStyle = isAlert ? '#fda4af' : '#94a3b8';
+            ctx.fillText(sub, cx, cy + h + 24);
+            ctx.restore();
+        }
+
+        let autoSpawnCounter = 0;
+        function renderSimCanvas() {
+            if (!simCtx) return;
+            simCtx.clearRect(0, 0, simW, simH);
+
+            if (labState.autoTraffic) {
+                autoSpawnCounter++;
+                if (autoSpawnCounter % 150 === 0) {
+                    const pool = ['valid', 'valid', 'rogue', 'sqli', 'spike'];
+                    const pick = pool[Math.floor(Math.random() * pool.length)];
+                    dispatchScenario(pick);
+                }
+            }
+
+            const pSrc   = { x: nodes.source.rx * simW, y: nodes.source.ry * simH };
+            const pWaf   = { x: nodes.waf.rx * simW, y: nodes.waf.ry * simH };
+            const pNac   = { x: nodes.nac.rx * simW, y: nodes.nac.ry * simH };
+            const pVault = { x: nodes.vault.rx * simW, y: nodes.vault.ry * simH };
+            const pQuar  = { x: nodes.quarantine.rx * simW, y: nodes.quarantine.ry * simH };
+
+            function drawLink(a, b, strokeStyle, dashed = false) {
+                simCtx.save();
+                simCtx.beginPath();
+                if (dashed) simCtx.setLineDash([5, 5]);
+                simCtx.moveTo(a.x, a.y);
+                simCtx.lineTo(b.x, b.y);
+                simCtx.strokeStyle = strokeStyle;
+                simCtx.lineWidth = 2.5;
+                simCtx.stroke();
+                simCtx.restore();
+            }
+
+            drawLink(pSrc, pWaf, 'rgba(56, 189, 248, 0.35)');
+            drawLink(pWaf, pNac, 'rgba(6, 182, 212, 0.35)');
+            drawLink(pNac, pVault, 'rgba(16, 185, 129, 0.4)');
+            drawLink(pNac, pQuar, 'rgba(245, 158, 11, 0.35)', true);
+
+            drawIsometricPlatform(simCtx, pSrc.x, pSrc.y, nodes.source.label, nodes.source.sub, nodes.source.color);
+            drawIsometricPlatform(
+                simCtx, pWaf.x, pWaf.y, nodes.waf.label,
+                (labState.defenses.waf && labState.defenses.rate) ? "WAF + Rate Limiter: ON" : "บางส่วนถูกปิด (BYPASS)",
+                nodes.waf.color, !(labState.defenses.waf && labState.defenses.rate)
+            );
+            drawIsometricPlatform(
+                simCtx, pNac.x, pNac.y, nodes.nac.label,
+                labState.defenses.nac ? "802.1X Policy: ACTIVE" : "NAC ปิดอยู่ (BYPASS)",
+                nodes.nac.color, !labState.defenses.nac
+            );
+            drawIsometricPlatform(
+                simCtx, pVault.x, pVault.y, nodes.vault.label,
+                labState.vaultCompromised ? "WARNING: UNVERIFIED ACCESS!" : "Encrypted AES-256",
+                nodes.vault.color, labState.vaultCompromised
+            );
+            drawIsometricPlatform(simCtx, pQuar.x, pQuar.y, nodes.quarantine.label, nodes.quarantine.sub, nodes.quarantine.color);
+
+            for (let i = labState.packets.length - 1; i >= 0; i--) {
+                const pkt = labState.packets[i];
+                pkt.t += pkt.speed;
+                if (pkt.t < 0) continue;
+
+                let startPt = pSrc;
+                let endPt = pWaf;
+
+                if (pkt.stage === 0) {
+                    startPt = pSrc;
+                    endPt = pWaf;
+                } else if (pkt.stage === 1) {
+                    startPt = pWaf;
+                    endPt = pNac;
+                } else if (pkt.stage === 2) {
+                    startPt = pNac;
+                    endPt = (pkt.verdict === 'QUARANTINE') ? pQuar : pVault;
+                }
+
+                const progress = Math.min(1, pkt.t);
+                pkt.x = startPt.x + (endPt.x - startPt.x) * progress;
+                pkt.y = startPt.y + (endPt.y - startPt.y) * progress;
+
+                simCtx.save();
+                simCtx.beginPath();
+                simCtx.arc(pkt.x, pkt.y, 6.5, 0, Math.PI * 2);
+                simCtx.fillStyle = pkt.color;
+                simCtx.shadowColor = pkt.color;
+                simCtx.shadowBlur = 12;
+                simCtx.fill();
+                simCtx.restore();
+
+                if (pkt.t >= 1) {
+                    pkt.t = 0;
+
+                    if (pkt.stage === 0) {
+                        if (pkt.category === 'sqli' && labState.defenses.waf) {
+                            spawnRipple(pWaf.x, pWaf.y, '#f43f5e');
+                            labState.stats.drop++;
+                            document.getElementById('count-drop').textContent = labState.stats.drop;
+                            updateDPIInspector(pkt, 'DROP', 'WAF Deep Filter ตรวจพบลายเซ็น SQL Injection / XSS ใน Payload จึงปัดตกแพ็กเก็ตทิ้งทันทีก่อนเข้าถึงเครือข่ายภายใน');
+                            labState.packets.splice(i, 1);
+                            continue;
+                        }
+                        if (pkt.category === 'spike' && labState.defenses.rate) {
+                            spawnRipple(pWaf.x, pWaf.y, '#f43f5e');
+                            labState.stats.drop++;
+                            document.getElementById('count-drop').textContent = labState.stats.drop;
+                            updateDPIInspector(pkt, 'DROP', 'Load Balancer Rate Limiter ตรวจพบการส่งคำขอถี่เกินขีดจำกัด (DDoS Flood) จึงตัดการเชื่อมต่อจาก IP ต้นทางทันที');
+                            labState.packets.splice(i, 1);
+                            continue;
+                        }
+                        pkt.stage = 1;
+                    } else if (pkt.stage === 1) {
+                        if (pkt.category !== 'valid' && labState.defenses.nac) {
+                            pkt.verdict = 'QUARANTINE';
+                            spawnRipple(pNac.x, pNac.y, '#f59e0b');
+                            labState.stats.quarantine++;
+                            document.getElementById('count-quarantine').textContent = labState.stats.quarantine;
+                            updateDPIInspector(pkt, 'QUARANTINE', 'Zero-Trust NAC ตรวจสอบไม่พบใบรับรองอุปกรณ์ 802.1X หรือ Token ไม่ถูกต้อง ระบบจึงเบี่ยงเส้นทางไปกักกันไว้ที่ Quarantine VLAN');
+                        }
+                        pkt.stage = 2;
+                    } else if (pkt.stage === 2) {
+                        if (pkt.verdict === 'QUARANTINE') {
+                            spawnRipple(pQuar.x, pQuar.y, '#f59e0b');
+                        } else if (pkt.category === 'valid') {
+                            spawnRipple(pVault.x, pVault.y, '#10b981');
+                            labState.stats.allow++;
+                            document.getElementById('count-allow').textContent = labState.stats.allow;
+                            updateDPIInspector(pkt, 'ALLOW', 'แพ็กเก็ตผ่านการตรวจสอบ WAF, 802.1X และ MFA ครบทุกขั้นตอน อนุญาตให้เข้าถึงข้อมูลใน Air-Gapped Vault อย่างปลอดภัย');
+                        } else {
+                            spawnRipple(pVault.x, pVault.y, '#f43f5e');
+                            triggerVaultBreach();
+                            updateDPIInspector(pkt, 'BREACH', 'คำเตือน: เนื่องจากคุณปิดระบบป้องกันบางชั้นไว้ แพ็กเก็ตที่ไม่ผ่านการรับรองจึงหลุดเข้าถึง Vault Server! กรุณากดเปิดระบบป้องกันทั้งหมด');
+                        }
+                        labState.packets.splice(i, 1);
+                    }
+                }
+            }
+
+            for (let r = labState.ripples.length - 1; r >= 0; r--) {
+                const rp = labState.ripples[r];
+                rp.r += 1.8;
+                rp.alpha -= 0.03;
+                if (rp.alpha <= 0) {
+                    labState.ripples.splice(r, 1);
+                    continue;
+                }
+                simCtx.save();
+                simCtx.beginPath();
+                simCtx.arc(rp.x, rp.y, rp.r, 0, Math.PI * 2);
+                simCtx.strokeStyle = rp.color;
+                simCtx.globalAlpha = rp.alpha;
+                simCtx.lineWidth = 2;
+                simCtx.stroke();
+                simCtx.restore();
+            }
+
+            requestAnimationFrame(renderSimCanvas);
+        }
+
+        /* =================================================================
+           4. SECURITY PROTOCOLS & CRYPTOGRAPHY MATRIX TABLE
+        ================================================================= */
+        const protocolData = [
+            {
+                name: "TLS 1.3 & Mutual TLS (mTLS)",
+                category: "transport",
+                osi: "Layer 5–6 (Session/Presentation)",
+                cipher: "AES-256-GCM / ChaCha20-Poly1305",
+                desc: "เข้ารหัสการรับส่งข้อมูลระหว่าง Client และ Server พร้อมตรวจสอบใบรับรองทั้งสองฝั่ง (mTLS) ป้องกันการดักฟังและปลอมแปลงตัวตน",
+                strength: "สูงสุด (Zero-Trust Standard)"
+            },
+            {
+                name: "IPsec VPN (IKEv2 / ESP)",
+                category: "transport",
+                osi: "Layer 3 (Network)",
+                cipher: "AES-256-CBC / SHA-384",
+                desc: "สร้างอุโมงค์เข้ารหัสระดับ IP Packet สำหรับเชื่อมต่อเครือข่ายระหว่างสำนักงานใหญ่และสาขาย่อยอย่างปลอดภัยผ่านอินเทอร์เน็ต",
+                strength: "สูงมาก (Site-to-Site)"
+            },
+            {
+                name: "IEEE 802.1X + EAP-TLS",
+                category: "access",
+                osi: "Layer 2 (Data Link)",
+                cipher: "X.509 Digital Certificate",
+                desc: "ควบคุมการเข้าถึงระดับพอร์ตสวิตช์และ Wi-Fi บังคับให้อุปกรณ์ต้องแสดงใบรับรองดิจิทัลก่อนจึงจะได้รับ IP Address",
+                strength: "สูงสุด (NAC Core)"
+            },
+            {
+                name: "VXLAN & Micro-Segmentation",
+                category: "access",
+                osi: "Layer 2/3 Overlay",
+                cipher: "Policy-Based ACL + Geneve",
+                desc: "แบ่งแยกเครือข่ายเสมือนระดับเซิร์ฟเวอร์แต่ละเครื่อง ป้องกันไม่ให้มัลแวร์แพร่กระจายข้ามเครื่อง (Lateral Movement) ภายใน Data Center",
+                strength: "สูงมาก (Data Center)"
+            },
+            {
+                name: "DNSSEC & DNS-over-HTTPS (DoH)",
+                category: "transport",
+                osi: "Layer 7 (Application)",
+                cipher: "ECDSA P-256 / TLS 1.3",
+                desc: "ลงลายมือชื่อดิจิทัลกำกับข้อมูล DNS และเข้ารหัสคำขอแปลงชื่อโดเมน ป้องกันการปลอมแปลงเส้นทางเว็บไซต์ (DNS Spoofing)",
+                strength: "สูง (Anti-Spoofing)"
+            }
+        ];
+
+        function filterProtocols(category) {
+            ['all', 'transport', 'access'].forEach(cat => {
+                const btn = document.getElementById(`flt-${cat}`);
+                if (!btn) return;
+                if (cat === category) {
+                    btn.className = 'px-3.5 py-2 rounded-xl font-semibold bg-cyan-500/25 text-cyan-200 border border-cyan-400/50 transition';
+                } else {
+                    btn.className = 'px-3.5 py-2 rounded-xl font-medium bg-slate-900/80 text-slate-300 hover:text-white border border-slate-700 transition';
+                }
+            });
+
+            const tbody = document.getElementById('protocol-table-body');
+            if (!tbody) return;
+            tbody.innerHTML = '';
+
+            const filtered = category === 'all'
+                ? protocolData
+                : protocolData.filter(item => item.category === category);
+
+            filtered.forEach(item => {
+                const tr = document.createElement('tr');
+                tr.className = 'hover:bg-cyan-500/5 transition';
+                tr.innerHTML = `
+                    <td class="py-3.5 px-4 font-bold text-white">${item.name}</td>
+                    <td class="py-3.5 px-4 font-mono text-sky-300 text-xs">${item.osi}</td>
+                    <td class="py-3.5 px-4 font-mono text-emerald-300 text-xs">${item.cipher}</td>
+                    <td class="py-3.5 px-4 text-slate-300 leading-relaxed">${item.desc}</td>
+                    <td class="py-3.5 px-4">
+                        <span class="inline-block px-2.5 py-1 rounded-lg text-[11px] font-mono bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 whitespace-nowrap">
+                            ${item.strength}
+                        </span>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        /* =================================================================
+           5. 3D HARDWARE EXPLODED VIEW & CLICK-TO-ZOOM ENGINE (THREE.JS)
+        ================================================================= */
+        const hwViewport = document.getElementById('hardware-3d-viewport');
+        let hwScene = null;
+        let hwCamera = null;
+        let hwRenderer = null;
+        let hwControls = null;
+        let hwRootGroup = null;
+        let hwPartsList = [];
+        let hwRaycaster = null;
+        let hwMouse = null;
+        let hwPointerDownPos = { x: 0, y: 0 };
+
+        const hwState = {
+            currentDevice: 'ngfw',
+            isExploded: false,
+            targetExplodeFactor: 0,
+            currentExplodeFactor: 0,
+            selectedPartId: null,
+            camTargetPos: null,
+            ctrlTargetPos: null,
+            isCamMoving: false,
+            animatedFans: [],
+            animatedLeds: []
+        };
+
+        const hardwareCatalog = {
+            ngfw: {
+                badge: "MODEL: NGFW-9000X (NEXT-GEN FIREWALL)",
+                defaultPart: "asic",
+                parts: {
+                    cover: {
+                        name: "ฝาครอบตัวถังเหล็กกล้าและเซ็นเซอร์ป้องกันการงัดแงะ (Tamper-Proof Chassis)",
+                        category: "PHYSICAL SECURITY ENCLOSURE",
+                        icon: "fa-shield",
+                        spec: "1U Rackmount Cold-Rolled Steel",
+                        redundancy: "Chassis Intrusion Switch",
+                        desc: "โครงสร้างตัวถังมาตรฐาน 1U ที่ออกแบบมาเพื่อป้องกันสัญญาณรบกวนทางแม่เหล็กไฟฟ้า (EMI) และติดตั้งสวิตช์ตรวจจับการเปิดฝาเครื่องอัตโนมัติ",
+                        security: [
+                            "ส่งสัญญาณเตือนทันทีเมื่อมีการเปิดฝาเครื่องโดยไม่ได้รับอนุญาต",
+                            "ป้องกันการเจาะระบบผ่านช่องทางกายภาพ (Physical Tampering)",
+                            "ออกแบบช่องระบายอากาศหน้าไปหลัง (Front-to-Rear Airflow)"
+                        ]
+                    },
+                    ports: {
+                        name: "แผงพอร์ตเชื่อมต่อความเร็วสูง (10G SFP+ & RJ45 Bypass Ports)",
+                        category: "NETWORK INTERFACE MODULE",
+                        icon: "fa-ethernet",
+                        spec: "8x 10G SFP+ / 16x 1GbE RJ45",
+                        redundancy: "Hardware Fail-Open Bypass",
+                        desc: "พอร์ตเชื่อมต่อสายใยแก้วนำแสง (Fiber Optic) และสายแลนความเร็วสูง รองรับการทำ Link Aggregation (LACP) และโหมด Fail-Open เมื่อเกิดเหตุฉุกเฉิน",
+                        security: [
+                            "รองรับการเข้ารหัสระดับเลเยอร์ 2 (MACsec IEEE 802.1AE)",
+                            "แยกโซนพอร์ต WAN, LAN และ DMZ ออกจากกันอย่างอิสระ",
+                            "พอร์ต Management แยกเฉพาะสำหรับผู้ดูแลระบบ (Out-of-Band)"
+                        ]
+                    },
+                    asic: {
+                        name: "หน่วยประมวลผล Crypto & IPS ASIC พร้อมฮีตซิงก์ทองแดง",
+                        category: "HARDWARE SECURITY ENGINE",
+                        icon: "fa-microchip",
+                        spec: "Custom Security NPU + AES-NI",
+                        redundancy: "Dedicated Offload Pipeline",
+                        desc: "ชิปประมวลผลเฉพาะทางที่ออกแบบมาเพื่อถอดรหัสทราฟฟิก SSL/TLS 1.3 และสแกนหาลายเซ็นมัลแวร์ (Deep Packet Inspection) ด้วยความเร็วระดับฮาร์ดแวร์โดยไม่ทำให้เครือข่ายหน่วง",
+                        security: [
+                            "เร่งความเร็วการเข้ารหัส IPsec VPN และ SSL Inspection",
+                            "ป้องกันการโจมตี DDoS และ Exploit ระดับแพ็กเก็ตทันที",
+                            "แยกวงจรประมวลผลออกจาก CPU หลักเพื่อป้องกันระบบค้าง"
+                        ]
+                    },
+                    mobo: {
+                        name: "เมนบอร์ดหลักและชิปความปลอดภัย TPM 2.0 (Secure Mainboard)",
+                        category: "CORE SYSTEM BOARD",
+                        icon: "fa-memory",
+                        spec: "Server-Grade PCB + TPM 2.0",
+                        redundancy: "Dual BIOS Firmware",
+                        desc: "แผงวงจรหลักที่เชื่อมต่อทุกโมดูลเข้าด้วยกัน ฝังชิป Trusted Platform Module (TPM 2.0) เพื่อเก็บรักษากุญแจเข้ารหัสและตรวจสอบความถูกต้องของเฟิร์มแวร์ตั้งแต่เปิดเครื่อง",
+                        security: [
+                            "ระบบ Secure Boot ป้องกันการฝังมัลแวร์ระดับ BIOS/Firmware",
+                            "เก็บรักษา Private Key ไว้ในชิปฮาร์ดแวร์ที่ดึงข้อมูลออกไม่ได้",
+                            "มี Dual BIOS สำรองกู้คืนระบบอัตโนมัติหากเฟิร์มแวร์เสียหาย"
+                        ]
+                    },
+                    fans: {
+                        name: "ชุดพัดลมระบายความร้อนความเร็วสูงแบบถอดเปลี่ยนได้ (Hot-Swap Fans)",
+                        category: "THERMAL MANAGEMENT",
+                        icon: "fa-fan",
+                        spec: "4x Counter-Rotating PWM Fans",
+                        redundancy: "N+1 Redundant Cooling",
+                        desc: "ชุดพัดลมคู่หมุนสวนทางที่ช่วยดึงความร้อนออกจากชิป ASIC และ CPU ตลอด 24 ชั่วโมง สามารถถอดเปลี่ยนตัวที่เสียได้ทันทีโดยไม่ต้องปิดเครื่อง",
+                        security: [
+                            "ป้องกันภาวะความร้อนสูงเกิน (Thermal Throttling) ที่ทำให้ระบบหยุดชะงัก",
+                            "หากพัดลมตัวใดตัวหนึ่งเสีย ตัวที่เหลือจะเร่งรอบชดเชยอัตโนมัติ",
+                            "ลดความเสี่ยงระบบล่ม (Availability) ในศูนย์ข้อมูลองค์กร"
+                        ]
+                    },
+                    psu: {
+                        name: "แหล่งจ่ายไฟสำรองคู่ (Dual Redundant Hot-Swap PSU)",
+                        category: "POWER CONTINUITY",
+                        icon: "fa-plug-circle-bolt",
+                        spec: "Dual 650W 80+ Platinum PSU",
+                        redundancy: "1+1 Active-Active Power",
+                        desc: "ชุดจ่ายไฟสำรอง 2 ชุดที่ทำงานคู่ขนานกัน สามารถต่อแยกเข้ากับระบบไฟสำรอง (UPS) คนละแหล่งเพื่อความเสถียรสูงสุด",
+                        security: [
+                            "หากแหล่งจ่ายไฟหลักดับ เครื่องยังทำงานต่อได้ทันที 100%",
+                            "ป้องกันไฟกระชากและสัญญาณรบกวนทางไฟฟ้า",
+                            "ถอดเปลี่ยนโมดูล PSU ได้ขณะเครื่องกำลังทำงาน (Hot-Swappable)"
+                        ]
+                    }
+                }
+            },
+            switch: {
+                badge: "MODEL: CORE-SW100G (LAYER-3 FIBER SWITCH)",
+                defaultPart: "fabric",
+                parts: {
+                    cover: {
+                        name: "ฝาครอบตัวถังระบายความร้อน (Vented 1U Chassis Cover)",
+                        category: "CHASSIS & SHIELDING",
+                        icon: "fa-box",
+                        spec: "1U Reinforced Aluminum-Steel",
+                        redundancy: "EMI Shielded Enclosure",
+                        desc: "ฝาครอบตัวถังออกแบบมาเพื่อควบคุมทิศทางลมเย็นให้ไหลผ่านแผงวงจร Switching Fabric และพอร์ต Fiber Optic ได้อย่างทั่วถึง",
+                        security: [
+                            "ป้องกันสัญญาณรบกวนแม่เหล็กไฟฟ้าระหว่างอุปกรณ์ในตู้แร็ค",
+                            "ออกแบบป้องกันฝุ่นและสิ่งแปลกปลอมเข้าสู่แผงวงจร",
+                            "มีจุดต่อสายดิน (Grounding Lug) ป้องกันไฟฟ้าสถิต"
+                        ]
+                    },
+                    ports: {
+                        name: "แผงพอร์ตใยแก้วนำแสงความเร็วสูง (24x 25G/100G SFP28 Cage)",
+                        category: "HIGH-DENSITY FIBER PORTS",
+                        icon: "fa-network-wired",
+                        spec: "24x SFP28 + 4x 100G QSFP28",
+                        redundancy: "LACP Multi-Chassis Trunk",
+                        desc: "ชุดพอร์ตเชื่อมต่อสายไฟเบอร์ออปติกความเร็วสูงระดับ Data Center สำหรับเชื่อมต่อไปยังเซิร์ฟเวอร์และสวิตช์กระจายสัญญาณตามชั้นต่างๆ",
+                        security: [
+                            "บังคับใช้ IEEE 802.1X Port Authentication ทุกพอร์ตเชื่อมต่อ",
+                            "ป้องกันการปลอมแปลง MAC Address ด้วย Port Security",
+                            "ป้องกันการโจมตี DHCP Snooping และ Dynamic ARP Inspection"
+                        ]
+                    },
+                    fabric: {
+                        name: "ชิปสวิตชิ่งความเร็วสูง 6.4 Tbps (Switching Fabric ASIC)",
+                        category: "CORE PACKET ROUTING ENGINE",
+                        icon: "fa-microchip",
+                        spec: "6.4 Tbps Non-Blocking ASIC",
+                        redundancy: "Cut-Through Ultra-Low Latency",
+                        desc: "หัวใจหลักในการสลับเส้นทางแพ็กเก็ตข้อมูลระดับ Layer 2 และ Layer 3 ด้วยความเร็วระดับ Terabit ต่อวินาที และค่าความหน่วงต่ำกว่า 500 นาโนวินาที",
+                        security: [
+                            "ประมวลผลกฎ Access Control List (ACL) ในระดับฮาร์ดแวร์ (TCAM)",
+                            "แบ่งแยกเครือข่ายด้วย VLAN และ VXLAN Micro-Segmentation",
+                            "ป้องกันทราฟฟิก Broadcast Storm ด้วย Storm Control อัตโนมัติ"
+                        ]
+                    },
+                    mobo: {
+                        name: "แผงวงจรหลัก 12 ชั้นและหน่วยความจำบัฟเฟอร์ (12-Layer Switch PCB)",
+                        category: "HIGH-SPEED BACKPLANE",
+                        icon: "fa-layer-group",
+                        spec: "12-Layer Low-Loss PCB + 32MB Buffer",
+                        redundancy: "ECC Protected Memory",
+                        desc: "แผงวงจรพิมพ์ความถี่สูง 12 ชั้นที่รองรับการส่งสัญญาณ 100Gbps พร้อมหน่วยความจำ Deep Packet Buffer รองรับปริมาณข้อมูลจำนวนมากพร้อมกัน",
+                        security: [
+                            "หน่วยความจำแบบ ECC ตรวจจับและแก้ไขข้อผิดพลาดของบิตข้อมูลอัตโนมัติ",
+                            "แยกส่วนประมวลผล Control Plane ป้องกันการยิงโจมตี CPU ของสวิตช์",
+                            "รองรับ Telemetry ส่งข้อมูลสถานะพอร์ตไปยังระบบ SIEM แบบเรียลไทม์"
+                        ]
+                    },
+                    fans: {
+                        name: "โมดูลพัดลมระบายความร้อนแบบถอดเปลี่ยนได้ (4x Hot-Swap Fan Modules)",
+                        category: "REDUNDANT COOLING",
+                        icon: "fa-fan",
+                        spec: "4x Smart Variable-Speed Fans",
+                        redundancy: "N+1 Hot-Swappable",
+                        desc: "ชุดพัดลม 4 โมดูลด้านหลังตัวเครื่องที่ปรับรอบหมุนอัตโนมัติตามอุณหภูมิของชิป Switching ASIC และตัวรับส่งแสง SFP",
+                        security: [
+                            "รักษาเสถียรภาพการทำงาน 99.999% ตลอด 24 ชั่วโมง",
+                            "มีไฟ LED แจ้งสถานะรายโมดูลเพื่อง่ายต่อการบำรุงรักษา",
+                            "ถอดเปลี่ยนได้ทันทีโดยไม่กระทบการส่งข้อมูลของเครือข่าย"
+                        ]
+                    },
+                    psu: {
+                        name: "ชุดจ่ายไฟสำรองคู่แบบถอดเปลี่ยนขณะทำงาน (Dual Hot-Swap PSU)",
+                        category: "REDUNDANT POWER SUPPLY",
+                        icon: "fa-bolt",
+                        spec: "Dual 750W AC/DC Redundant PSU",
+                        redundancy: "1+1 Load Sharing",
+                        desc: "แหล่งจ่ายไฟคู่ที่ช่วยแบ่งภาระการจ่ายไฟและสำรองให้กันและกันทันทีหากสายไฟเส้นใดเส้นหนึ่งหลุดหรือขัดข้อง",
+                        security: [
+                            "ป้องกันระบบเครือข่ายล่มจากปัญหาไฟฟ้าขัดข้อง",
+                            "รองรับการตรวจสอบการใช้พลังงานผ่านโปรโตคอล SNMPv3",
+                            "มีระบบล็อคสายไฟป้องกันสายหลุดโดยไม่ตั้งใจ"
+                        ]
+                    }
+                }
+            },
+            server: {
+                badge: "MODEL: VAULT-SRV2U (ENTERPRISE STORAGE & APP SERVER)",
+                defaultPart: "drives",
+                parts: {
+                    cover: {
+                        name: "ฝาครอบเครื่อง 2U และแผ่นจัดทิศทางลม (2U Lid & Air Baffle)",
+                        category: "CHASSIS & AIRFLOW GUIDE",
+                        icon: "fa-server",
+                        spec: "2U Rack Chassis + Polycarbonate Baffle",
+                        redundancy: "Tool-less Quick Release + Lock",
+                        desc: "ฝาครอบเครื่องเซิร์ฟเวอร์ขนาด 2U พร้อมแผ่นบังคับทิศทางลม (Air Baffle) ภายใน เพื่อบีบให้ลมเย็นไหลผ่านซีพียูคู่และแผงแรมอย่างเต็มประสิทธิภาพ",
+                        security: [
+                            "มีตัวล็อคกุญแจและเซ็นเซอร์แจ้งเตือนเมื่อฝาเครื่องถูกเปิดออก",
+                            "ควบคุมอุณหภูมิของหน่วยประมวลผลและหน่วยความจำให้อยู่ในเกณฑ์ปลอดภัย",
+                            "ป้องกันฝุ่นและลดเสียงรบกวนในห้อง Data Center"
+                        ]
+                    },
+                    drives: {
+                        name: "ชุดฮาร์ดดิสก์ NVMe Enterprise แบบ RAID-10 (8x Hot-Swap Bays)",
+                        category: "ENCRYPTED ENTERPRISE STORAGE",
+                        icon: "fa-hard-drive",
+                        spec: "8x U.3 NVMe SSD (Hardware RAID-10)",
+                        redundancy: "RAID-10 + Hot Spare + AES-256",
+                        desc: "ถาดเก็บข้อมูลความเร็วสูง NVMe SSD จำนวน 8 ลูกด้านหน้าเครื่อง ที่เชื่อมต่อแบบ RAID-10 (ทำสำเนาข้อมูลคู่ขนาน) พร้อมชิปเข้ารหัสข้อมูลในตัว",
+                        security: [
+                            "เข้ารหัสข้อมูลทั้งลูก (Self-Encrypting Drive AES-256) ป้องกันการถอดดิสก์ไปอ่าน",
+                            "หากฮาร์ดดิสก์เสียพร้อมกันคนละชุด ข้อมูลองค์กรยังคงอยู่ครบ 100%",
+                            "รองรับ Immutable Snapshot ป้องกันมัลแวร์เรียกค่าไถ่ (Ransomware)"
+                        ]
+                    },
+                    cpu: {
+                        name: "หน่วยประมวลผลคู่ Xeon Scalable และแรม ECC (Dual CPU & ECC RAM)",
+                        category: "COMPUTE & MEMORY ENGINE",
+                        icon: "fa-microchip",
+                        spec: "Dual 64-Core CPU + 512GB DDR5 ECC",
+                        redundancy: "Hardware Memory Mirroring",
+                        desc: "ซีพียูระดับองค์กร 2 ตัวทำงานร่วมกับหน่วยความจำ DDR5 ECC ความจุสูง สำหรับรันฐานข้อมูล เครื่องเสมือน (VM) และบริการเข้ารหัสข้อมูล",
+                        security: [
+                            "รองรับ Intel SGX / AMD SEV เข้ารหัสข้อมูลแม้ขณะกำลังประมวลผลใน RAM",
+                            "แรมแบบ ECC แก้ไขข้อผิดพลาดของข้อมูลอัตโนมัติป้องกันระบบแครช",
+                            "ป้องกันการโจมตีระดับฮาร์ดแวร์และ Side-Channel Attack"
+                        ]
+                    },
+                    fans: {
+                        name: "กำแพงพัดลมระบายความร้อนกลางเครื่อง (6x Hot-Plug Fan Wall)",
+                        category: "HIGH-STATIC-PRESSURE COOLING",
+                        icon: "fa-fan",
+                        spec: "6x Dual-Rotor Hot-Plug Fans",
+                        redundancy: "N+1 Redundant Fan Wall",
+                        desc: "แผงพัดลม 6 ตัวเรียงหน้ากระดานคั่นกลางระหว่างชุดฮาร์ดดิสก์ด้านหน้าและซีพียูด้านหลัง สร้างแรงดันลมสูงระบายความร้อนได้อย่างรวดเร็ว",
+                        security: [
+                            "ป้องกันความเสียหายของข้อมูลที่เกิดจากความร้อนสะสมในชุด RAID",
+                            "ถอดเปลี่ยนพัดลมแต่ละตัวได้ทันทีโดยไม่ต้องปิดเซิร์ฟเวอร์",
+                            "ควบคุมรอบพัดลมอัจฉริยะผ่านระบบจัดการ BMC"
+                        ]
+                    },
+                    mobo: {
+                        name: "เมนบอร์ดเซิร์ฟเวอร์และชิปจัดการระยะไกล BMC (Server Motherboard)",
+                        category: "ENTERPRISE SYSTEM BOARD",
+                        icon: "fa-memory",
+                        spec: "Dual-Socket Server Board + iDRAC/iLO",
+                        redundancy: "Hardware Root of Trust",
+                        desc: "แผงวงจรหลักของเซิร์ฟเวอร์ที่รวมชิป Baseboard Management Controller (BMC) ไว้สำหรับตรวจสอบสุขภาพฮาร์ดแวร์และควบคุมเครื่องจากระยะไกล",
+                        security: [
+                            "Silicon Root of Trust ตรวจสอบลายเซ็นดิจิทัลของ BIOS ทุกครั้งที่บูต",
+                            "พอร์ตจัดการระยะไกลเข้ารหัสด้วย TLS 1.3 และรองรับ MFA",
+                            "บันทึกประวัติการทำงานของฮาร์ดแวร์ทุกชิ้นลงใน System Event Log"
+                        ]
+                    },
+                    psu: {
+                        name: "แหล่งจ่ายไฟสำรองคู่ระดับ Titanium (Dual 1200W Titanium PSU)",
+                        category: "HIGH-EFFICIENCY REDUNDANT PSU",
+                        icon: "fa-plug-circle-bolt",
+                        spec: "Dual 1200W 80+ Titanium (96% Eff.)",
+                        redundancy: "1+1 Hot-Swap Failover",
+                        desc: "ชุดจ่ายไฟสำรองคู่ประสิทธิภาพสูงสุด 96% รองรับการทำงานต่อเนื่องตลอด 24/7 ของระบบฐานข้อมูลและคลังข้อมูลองค์กร",
+                        security: [
+                            "จ่ายไฟต่อเนื่องไม่มีสะดุดแม้แหล่งจ่ายไฟหลักฝั่งหนึ่งล่ม",
+                            "มีระบบป้องกันกระแสเกิน แรงดันเกิน และไฟฟ้าลัดวงจร",
+                            "แสดงสถานะสุขภาพแหล่งจ่ายไฟผ่าน LED และระบบแจ้งเตือนกลาง"
+                        ]
+                    }
+                }
+            },
+            router: {
+                badge: "MODEL: EDGE-RTR8000 (ENTERPRISE BORDER ROUTER & VPN)",
+                defaultPart: "crypto",
+                parts: {
+                    cover: {
+                        name: "ฝาครอบป้องกันสัญญาณรบกวนแม่เหล็กไฟฟ้า (EMI-Shielded Top Chassis)",
+                        category: "EMI & PHYSICAL PROTECTION",
+                        icon: "fa-shield",
+                        spec: "1U Nickel-Plated Steel + Tamper Seal",
+                        redundancy: "Hardware Intrusion Detection",
+                        desc: "ฝาครอบตัวถังเคลือบป้องกันคลื่นแม่เหล็กไฟฟ้า (EMI Shielding) ป้องกันการดักจับสัญญาณรั่วไหลทางกายภาพ (TEMPEST) และป้องกันฝุ่นละอองในห้องสื่อสาร",
+                        security: [
+                            "ป้องกันการสอดแนมคลื่นแม่เหล็กไฟฟ้า (Side-Channel EMI Protection)",
+                            "มีสวิตช์ตรวจจับการเปิดฝาเครื่องส่งสัญญาณเตือนไปยังศูนย์ NOC/SOC",
+                            "ระบายความร้อนแบบทิศทางเดียวเข้ากับมาตรฐานตู้แร็ค Data Center"
+                        ]
+                    },
+                    ports: {
+                        name: "แผงพอร์ต WAN Uplink & Fiber (Dual 100G QSFP28 & 10G WAN)",
+                        category: "MULTI-HOMING WAN INTERFACE",
+                        icon: "fa-ethernet",
+                        spec: "2x 100G QSFP28 + 6x 10G SFP+ WAN",
+                        redundancy: "Multi-ISP BGP Failover",
+                        desc: "ชุดพอร์ตเชื่อมต่ออินเทอร์เน็ตความเร็วสูงระดับ 100Gbps สำหรับเชื่อมต่อผู้ให้บริการ ISP หลายรายพร้อมกัน รองรับการสลับเส้นทางอัตโนมัติเมื่อสายหลักขาด",
+                        security: [
+                            "รองรับการเข้ารหัสระดับสายส่งแสง MACsec (IEEE 802.1AE) 256-bit",
+                            "กรองแพ็กเก็ตปลอมแปลง IP (uRPF - Unicast Reverse Path Forwarding)",
+                            "แยกพอร์ต Console และ Out-of-Band Management ออกจากพอร์ต WAN"
+                        ]
+                    },
+                    crypto: {
+                        name: "ชิปเร่งความเร็วการเข้ารหัส IPsec / WireGuard (Crypto Engine)",
+                        category: "VPN CRYPTOGRAPHIC ACCELERATOR",
+                        icon: "fa-key",
+                        spec: "Dedicated IPsec/ChaCha20 Crypto ASIC",
+                        redundancy: "FIPS 140-3 Level 3 HSM",
+                        desc: "หน่วยประมวลผลเฉพาะทางสำหรับสร้างอุโมงค์เข้ารหัส VPN (Site-to-Site IPsec & WireGuard) ความเร็วสูงระดับ 80 Gbps รองรับการเชื่อมต่อสาขาย่อยหลายร้อยแห่งพร้อมกัน",
+                        security: [
+                            "ฝังโมดูลความปลอดภัยฮาร์ดแวร์ HSM เก็บ Private Key ไม่ให้ถูกดึงออกได้",
+                            "เข้ารหัสข้อมูลระดับ IP Packet ด้วยอัลกอริทึม AES-256-GCM และ SHA-384",
+                            "ป้องกันการโจมตี Replay Attack และ Man-in-the-Middle ระหว่างสาขา"
+                        ]
+                    },
+                    tcam: {
+                        name: "โมดูลหน่วยความจำตารางเส้นทาง BGP (High-Speed TCAM Memory)",
+                        category: "HIGH-SPEED ROUTING TABLE",
+                        icon: "fa-database",
+                        spec: "Ternary CAM (4M+ IPv4/IPv6 Routes)",
+                        redundancy: "ECC Parity Protection",
+                        desc: "หน่วยความจำความเร็วสูงพิเศษ (TCAM) ที่สามารถค้นหาเส้นทางอินเทอร์เน็ตทั่วโลกและตรวจสอบกฎ Access Control List ได้ภายในรอบสัญญาณนาฬิกาเดียว",
+                        security: [
+                            "รองรับ RPKI Route Origin Validation ป้องกันการปล้นเส้นทาง BGP Hijacking",
+                            "ค้นหากฎบล็อก IP อันตรายนับล้านรายการได้โดยไม่ทำให้ความเร็วตก",
+                            "ป้องกันการโจมตี Routing Table Overflow ด้วยขีดจำกัด Prefix Limit"
+                        ]
+                    },
+                    mobo: {
+                        name: "แผงวงจรควบคุมและส่งต่อแพ็กเก็ต (Control & Forwarding PCB)",
+                        category: "DUAL-PLANE ROUTING BOARD",
+                        icon: "fa-memory",
+                        spec: "14-Layer Gold PCB + Multi-Core NPU",
+                        redundancy: "Non-Stop Forwarding (NSF)",
+                        desc: "แผงวงจรหลักที่แยกส่วนประมวลผลคำสั่งควบคุม (Control Plane) ออกจากส่วนส่งต่อข้อมูล (Forwarding Plane) อย่างเด็ดขาด",
+                        security: [
+                            "ระบบ Control Plane Policing (CoPP) ป้องกันการยิง DDoS ใส่ซีพียูเราเตอร์",
+                            "ยืนยันความถูกต้องของซอฟต์แวร์เราเตอร์ด้วย Hardware Secure Boot",
+                            "รองรับ BGP Flowspec สั่งสกัดกั้นทราฟฟิกโจมตีจากต้นทางอัตโนมัติ"
+                        ]
+                    },
+                    psu: {
+                        name: "ชุดพัดลมและแหล่งจ่ายไฟสำรองคู่ (Cooling & Dual AC/DC PSU)",
+                        category: "CARRIER-GRADE RELIABILITY",
+                        icon: "fa-plug-circle-bolt",
+                        spec: "3x Hot-Swap Fans + Dual 850W PSU",
+                        redundancy: "N+1 Cooling / 1+1 Power",
+                        desc: "ระบบระบายความร้อนและแหล่งจ่ายไฟสำรองคู่มาตรฐานผู้ให้บริการโทรคมนาคม (Carrier-Grade) ช่วยให้เราเตอร์ชายแดนทำงานได้ต่อเนื่องตลอดปี",
+                        security: [
+                            "ถอดเปลี่ยนพัดลมและชุดจ่ายไฟได้ทันทีโดยไม่ตัดการเชื่อมต่ออินเทอร์เน็ต",
+                            "วงจรป้องกันไฟกระชากและสัญญาณรบกวนจากสายส่งไฟฟ้าภายนอก",
+                            "แจ้งเตือนสถานะแรงดันไฟและรอบพัดลมผ่าน SNMPv3 แบบเข้ารหัส"
+                        ]
+                    }
+                }
+            },
+            ap: {
+                badge: "MODEL: AIR-SEC700 (WI-FI 7 ENTERPRISE SECURE ACCESS POINT)",
+                defaultPart: "wips",
+                parts: {
+                    radome: {
+                        name: "ฝาครอบโดมกระจายสัญญาณไร้สาย (Low-Loss Polycarbonate Radome)",
+                        category: "RF-TRANSPARENT ENCLOSURE",
+                        icon: "fa-wifi",
+                        spec: "UL94-V0 Plenum-Rated Polymer + Lock",
+                        redundancy: "Anti-Theft Mounting Bracket",
+                        desc: "ฝาครอบทรงแอโรไดนามิกผลิตจากโพลีคาร์บอเนตเกรดทนไฟที่ยอมให้คลื่นวิทยุความถี่สูง 6GHz ทะลุผ่านได้โดยไม่สูญเสียกำลังส่ง พร้อมกลไกล็อคป้องกันการถอดขโมย",
+                        security: [
+                            "กลไกล็อคยึดติดเพดานพร้อมเซ็นเซอร์แจ้งเตือนเมื่อตัวเครื่องถูกถอดออก",
+                            "วัสดุทนความร้อนสูงตามมาตรฐานความปลอดภัยอาคารสำนักงาน",
+                            "ดีไซน์ซ่อนไฟสถานะ LED ได้ (Stealth Mode) เพื่อลดการสังเกตเห็น"
+                        ]
+                    },
+                    antenna: {
+                        name: "ชุดเสาอากาศ MIMO แบบกำหนดทิศทาง (8x8 Smart Beamforming Array)",
+                        category: "DIRECTIONAL RF ANTENNA ARRAY",
+                        icon: "fa-tower-broadcast",
+                        spec: "8x8 MU-MIMO Smart Beamforming",
+                        redundancy: "Dynamic RF Interference Avoidance",
+                        desc: "แผงเสาอากาศอัจฉริยะ 8 ชุดที่สามารถบีบมุมคลื่นสัญญาณ (Beamforming) ส่งตรงไปยังอุปกรณ์ของผู้ใช้งานแต่ละเครื่อง ช่วยเพิ่มความเร็วและลดการรั่วไหลของคลื่นออกนอกอาคาร",
+                        security: [
+                            "จำกัดขอบเขตการแผ่คลื่นสัญญาณไม่ให้ทะลุออกนอกพื้นที่สำนักงาน",
+                            "ปรับกำลังส่งอัตโนมัติ (TPC) ลดจุดอับสัญญาณและการดักฟังระยะไกล",
+                            "รองรับการระบุตำแหน่งอุปกรณ์ต้องสงสัยภายในอาคาร (RF Triangulation)"
+                        ]
+                    },
+                    rfboard: {
+                        name: "แผงวงจรวิทยุความถี่ Tri-Band (2.4GHz / 5GHz / 6GHz RF Board)",
+                        category: "WI-FI 7 MULTI-LINK TRANSCEIVER",
+                        icon: "fa-microchip",
+                        spec: "Wi-Fi 7 (802.11be) Tri-Band + WPA3",
+                        redundancy: "Multi-Link Operation (MLO)",
+                        desc: "แผงวงจรรับส่งสัญญาณไร้สาย 3 ย่านความถี่พร้อมกัน รองรับมาตรฐาน Wi-Fi 7 ความเร็วสูงและการเข้ารหัสไร้สายรุ่นล่าสุด WPA3-Enterprise 192-bit",
+                        security: [
+                            "บังคับใช้การเข้ารหัส WPA3-Enterprise (AES-GCMP-256) และ 802.1X",
+                            "ระบบ Protected Management Frames (802.11w) ป้องกันการยิงตัดสัญญาณ",
+                            "แยกวงเครือข่าย Guest Wi-Fi ออกจากวงพนักงานด้วย Dynamic VLAN"
+                        ]
+                    },
+                    wips: {
+                        name: "ชิปสแกนภัยคุกคามไร้สาย WIPS (Dedicated WIPS & Rogue AP Sensor)",
+                        category: "WIRELESS INTRUSION PREVENTION",
+                        icon: "fa-satellite-dish",
+                        spec: "24/7 Dedicated 4th Radio Security Sensor",
+                        redundancy: "Zero-Impact Background Scan",
+                        desc: "ชิปวิทยุตัวที่ 4 ที่ทำหน้าที่สแกนคลื่นความถี่รอบตัวตลอด 24 ชั่วโมงโดยเฉพาะ เพื่อตรวจจับจุดกระจายสัญญาณปลอม (Evil Twin / Rogue AP) โดยไม่แย่งแบนด์วิดท์ของผู้ใช้งาน",
+                        security: [
+                            "ตรวจจับและบล็อก Evil Twin AP ที่ปลอมชื่อ Wi-Fi องค์กรเพื่อหลอกขโมยรหัส",
+                            "ป้องกันการโจมตี Deauthentication Flood และ KRACK Attack",
+                            "แจ้งเตือนพิกัดของอุปกรณ์แปลกปลอมไปยังระบบ Zero-Trust NAC ทันที"
+                        ]
+                    },
+                    base: {
+                        name: "แผ่นกระจายความร้อนอลูมิเนียมและพอร์ต 10G PoE++ (Die-Cast Base)",
+                        category: "HEATSINK & SECURE UPLINK BASE",
+                        icon: "fa-plug",
+                        spec: "Die-Cast Aluminum + 10G RJ45 PoE++",
+                        redundancy: "802.3bt PoE++ + Backup Port",
+                        desc: "ฐานอลูมิเนียมหล่อขึ้นรูปทำหน้าที่เป็นฮีตซิงก์ระบายความร้อนขนาดใหญ่ พร้อมพอร์ตเชื่อมต่อสายแลนความเร็ว 10Gbps ที่รับทั้งข้อมูลและพลังงานไฟฟ้า (PoE++) ในสายเส้นเดียว",
+                        security: [
+                            "เข้ารหัสทราฟฟิกทั้งหมดจาก Access Point กลับไปยัง Controller ด้วย CAPWAP-DTLS",
+                            "ตรวจสอบใบรับรองฮาร์ดแวร์ (TPM 2.0) ก่อนอนุญาตให้เชื่อมต่อสวิตช์หลัก",
+                            "รองรับการจ่ายไฟสำรองผ่านพอร์ต PoE คู่เพื่อความต่อเนื่องสูงสุด"
+                        ]
+                    }
+                }
+            }
+        };
+
+        function init3DHardwareViewer() {
+            if (!hwViewport) return;
+
+            // Verify Three.js & OrbitControls loaded properly
+            if (typeof THREE === 'undefined' || typeof THREE.OrbitControls === 'undefined') {
+                const msgEl = document.getElementById('hw-3d-status-msg');
+                if (msgEl) msgEl.classList.remove('hidden');
+                return;
+            }
+
+            hwRaycaster = new THREE.Raycaster();
+            hwMouse = new THREE.Vector2();
+            hwRootGroup = new THREE.Group();
+            hwState.camTargetPos = new THREE.Vector3(6.2, 4.4, 7.2);
+            hwState.ctrlTargetPos = new THREE.Vector3(0, 0.35, 0);
+
+            // Scene
+            hwScene = new THREE.Scene();
+
+            // Camera
+            const w = hwViewport.clientWidth || 800;
+            const h = hwViewport.clientHeight || 500;
+            hwCamera = new THREE.PerspectiveCamera(40, w / h, 0.1, 100);
+            hwCamera.position.copy(hwState.camTargetPos);
+
+            // Renderer
+            hwRenderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: "high-performance" });
+            hwRenderer.setSize(w, h);
+            hwRenderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+            hwRenderer.shadowMap.enabled = true;
+            hwRenderer.shadowMap.type = THREE.PCFSoftShadowMap;
+            hwViewport.appendChild(hwRenderer.domElement);
+
+            // OrbitControls
+            hwControls = new THREE.OrbitControls(hwCamera, hwRenderer.domElement);
+            hwControls.enableDamping = true;
+            hwControls.dampingFactor = 0.06;
+            hwControls.minDistance = 2.6;
+            hwControls.maxDistance = 16;
+            hwControls.maxPolarAngle = Math.PI * 0.65;
+            hwControls.target.copy(hwState.ctrlTargetPos);
+
+            // Studio Rim Lighting Setup
+            const hemiLight = new THREE.HemisphereLight(0xe0f2fe, 0x0f172a, 1.1);
+            hwScene.add(hemiLight);
+
+            const keyLight = new THREE.DirectionalLight(0xffffff, 1.25);
+            keyLight.position.set(6, 10, 7);
+            keyLight.castShadow = true;
+            keyLight.shadow.mapSize.width = 1024;
+            keyLight.shadow.mapSize.height = 1024;
+            hwScene.add(keyLight);
+
+            const rimCyan = new THREE.PointLight(0x38bdf8, 1.6, 18);
+            rimCyan.position.set(-6, 4, -5);
+            hwScene.add(rimCyan);
+
+            const rimEmerald = new THREE.PointLight(0x10b981, 1.2, 16);
+            rimEmerald.position.set(6, 2, -5);
+            hwScene.add(rimEmerald);
+
+            // Subtle Blueprint Grid Floor beneath Hardware
+            const stageGrid = new THREE.GridHelper(16, 24, 0x38bdf8, 0x1e293b);
+            stageGrid.position.y = -0.85;
+            stageGrid.material.opacity = 0.28;
+            stageGrid.material.transparent = true;
+            hwScene.add(stageGrid);
+
+            hwScene.add(hwRootGroup);
+
+            // Build Initial Device (NGFW)
+            build3DDeviceModel('ngfw');
+
+            // Pointer Events for Hover & Click-to-Zoom on 3D Parts
+            const domEl = hwRenderer.domElement;
+            domEl.addEventListener('pointerdown', (e) => {
+                hwPointerDownPos = { x: e.clientX, y: e.clientY };
+                hwState.isCamMoving = false;
+            });
+
+            domEl.addEventListener('pointermove', on3DPointerMove);
+            domEl.addEventListener('pointerup', on3DPointerUp);
+
+            // Start 3D Render Loop
+            animate3DHardware();
+        }
+
+        function register3DPart(deviceKey, partId, meshGroup, explodeOffset, zoomOffset) {
+            const meta = hardwareCatalog[deviceKey].parts[partId];
+            meshGroup.traverse(child => {
+                if (child.isMesh) {
+                    child.userData.partId = partId;
+                    child.castShadow = true;
+                    child.receiveShadow = true;
+                }
+            });
+
+            hwPartsList.push({
+                id: partId,
+                ...meta,
+                meshGroup: meshGroup,
+                assembledPos: meshGroup.position.clone(),
+                explodeOffset: new THREE.Vector3(...explodeOffset),
+                zoomOffset: new THREE.Vector3(...zoomOffset)
+            });
+            hwRootGroup.add(meshGroup);
+        }
+
+        function build3DDeviceModel(deviceKey) {
+            if (!hwRootGroup) return;
+
+            while (hwRootGroup.children.length > 0) {
+                hwRootGroup.remove(hwRootGroup.children[0]);
+            }
+            hwPartsList = [];
+            hwState.animatedFans = [];
+            hwState.animatedLeds = [];
+            hwState.selectedPartId = null;
+
+            const darkSteelMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.82, roughness: 0.28 });
+            const chassisMat   = new THREE.MeshStandardMaterial({ color: 0x0f172a, metalness: 0.78, roughness: 0.35 });
+            const pcbGreenMat  = new THREE.MeshStandardMaterial({ color: 0x064e3b, metalness: 0.35, roughness: 0.55 });
+            const pcbBlueMat   = new THREE.MeshStandardMaterial({ color: 0x0c4a6e, metalness: 0.4, roughness: 0.5 });
+            const copperMat    = new THREE.MeshStandardMaterial({ color: 0xd97706, metalness: 0.88, roughness: 0.22 });
+            const silverMat    = new THREE.MeshStandardMaterial({ color: 0x94a3b8, metalness: 0.9, roughness: 0.2 });
+
+            if (deviceKey === 'ngfw') {
+                // --- 1. NEXT-GEN FIREWALL (1U APPLIANCE) ---
+                const coverGrp = new THREE.Group();
+                const topPlate = new THREE.Mesh(new THREE.BoxGeometry(4.4, 0.1, 3.0), darkSteelMat.clone());
+                topPlate.position.set(0, 0.52, 0);
+                coverGrp.add(topPlate);
+                const trimStripe = new THREE.Mesh(new THREE.BoxGeometry(4.2, 0.03, 0.18), new THREE.MeshBasicMaterial({ color: 0xf59e0b }));
+                trimStripe.position.set(0, 0.58, 1.2);
+                coverGrp.add(trimStripe);
+                register3DPart('ngfw', 'cover', coverGrp, [0, 1.65, 0], [3.2, 2.8, 3.6]);
+
+                const moboGrp = new THREE.Group();
+                const baseTray = new THREE.Mesh(new THREE.BoxGeometry(4.4, 0.08, 3.0), chassisMat.clone());
+                baseTray.position.set(0, -0.15, 0);
+                moboGrp.add(baseTray);
+                const pcb = new THREE.Mesh(new THREE.BoxGeometry(3.9, 0.06, 2.5), pcbGreenMat.clone());
+                pcb.position.set(-0.1, -0.07, 0);
+                moboGrp.add(pcb);
+                for (let r = 0; r < 4; r++) {
+                    const ram = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.22, 0.05), silverMat.clone());
+                    ram.position.set(-1.1, 0.08, -0.5 + r * 0.24);
+                    moboGrp.add(ram);
+                }
+                register3DPart('ngfw', 'mobo', moboGrp, [0, -0.65, 0], [3.0, 2.4, 3.2]);
+
+                const asicGrp = new THREE.Group();
+                const chipBase = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.08, 0.95), darkSteelMat.clone());
+                chipBase.position.set(0.25, 0.02, 0.1);
+                asicGrp.add(chipBase);
+                for (let f = 0; f < 9; f++) {
+                    const fin = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.34, 0.04), copperMat.clone());
+                    fin.position.set(0.25, 0.22, -0.3 + f * 0.1);
+                    asicGrp.add(fin);
+                }
+                register3DPart('ngfw', 'asic', asicGrp, [0, 0.85, 0.2], [2.0, 1.9, 2.2]);
+
+                const portGrp = new THREE.Group();
+                const bezel = new THREE.Mesh(new THREE.BoxGeometry(4.5, 0.68, 0.16), darkSteelMat.clone());
+                bezel.position.set(0, 0.18, 1.52);
+                portGrp.add(bezel);
+                for (let p = 0; p < 8; p++) {
+                    const portCage = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.24, 0.18), silverMat.clone());
+                    portCage.position.set(-1.55 + p * 0.44, 0.18, 1.54);
+                    portGrp.add(portCage);
+
+                    const led = new THREE.Mesh(
+                        new THREE.SphereGeometry(0.035, 8, 8),
+                        new THREE.MeshBasicMaterial({ color: p % 2 === 0 ? 0x10b981 : 0x38bdf8 })
+                    );
+                    led.position.set(-1.55 + p * 0.44, 0.36, 1.61);
+                    portGrp.add(led);
+                    hwState.animatedLeds.push(led);
+                }
+                register3DPart('ngfw', 'ports', portGrp, [0, 0, 1.45], [2.4, 1.5, 3.4]);
+
+                const fanGrp = new THREE.Group();
+                for (let fn = 0; fn < 4; fn++) {
+                    const fx = -1.35 + fn * 0.72;
+                    const housing = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.56, 0.28), chassisMat.clone());
+                    housing.position.set(fx, 0.18, -0.85);
+                    fanGrp.add(housing);
+
+                    const rotor = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.08, 0.06), new THREE.MeshBasicMaterial({ color: 0x38bdf8 }));
+                    rotor.position.set(fx, 0.18, -0.85);
+                    fanGrp.add(rotor);
+                    hwState.animatedFans.push(rotor);
+                }
+                register3DPart('ngfw', 'fans', fanGrp, [-0.9, 0.45, -1.1], [-2.5, 2.0, 2.6]);
+
+                const psuGrp = new THREE.Group();
+                [1.15, 1.75].forEach(px => {
+                    const psuBox = new THREE.Mesh(new THREE.BoxGeometry(0.52, 0.52, 1.25), silverMat.clone());
+                    psuBox.position.set(px, 0.16, -0.95);
+                    psuGrp.add(psuBox);
+
+                    const handle = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.08, 0.12), new THREE.MeshBasicMaterial({ color: 0x10b981 }));
+                    handle.position.set(px, 0.16, -1.62);
+                    psuGrp.add(handle);
+                });
+                register3DPart('ngfw', 'psu', psuGrp, [1.3, 0.3, -1.3], [3.2, 1.8, -3.2]);
+
+            } else if (deviceKey === 'switch') {
+                // --- 2. CORE LAYER-3 FIBER SWITCH ---
+                const coverGrp = new THREE.Group();
+                const topCover = new THREE.Mesh(new THREE.BoxGeometry(4.6, 0.1, 3.2), darkSteelMat.clone());
+                topCover.position.set(0, 0.56, 0);
+                coverGrp.add(topCover);
+                const cyanAccent = new THREE.Mesh(new THREE.BoxGeometry(4.4, 0.03, 0.15), new THREE.MeshBasicMaterial({ color: 0x38bdf8 }));
+                cyanAccent.position.set(0, 0.62, 1.35);
+                coverGrp.add(cyanAccent);
+                register3DPart('switch', 'cover', coverGrp, [0, 1.7, 0], [3.2, 2.8, 3.6]);
+
+                const portGrp = new THREE.Group();
+                const frontPanel = new THREE.Mesh(new THREE.BoxGeometry(4.65, 0.72, 0.18), chassisMat.clone());
+                frontPanel.position.set(0, 0.18, 1.62);
+                portGrp.add(frontPanel);
+                for (let col = 0; col < 12; col++) {
+                    for (let row = 0; row < 2; row++) {
+                        const sfp = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.2, 0.24), silverMat.clone());
+                        sfp.position.set(-1.95 + col * 0.35, 0.06 + row * 0.26, 1.66);
+                        portGrp.add(sfp);
+
+                        const led = new THREE.Mesh(
+                            new THREE.SphereGeometry(0.025, 6, 6),
+                            new THREE.MeshBasicMaterial({ color: row === 0 ? 0x10b981 : 0x38bdf8 })
+                        );
+                        led.position.set(-1.95 + col * 0.35, 0.19 + row * 0.26, 1.78);
+                        portGrp.add(led);
+                        hwState.animatedLeds.push(led);
+                    }
+                }
+                register3DPart('switch', 'ports', portGrp, [0, 0, 1.5], [2.4, 1.5, 3.5]);
+
+                const fabGrp = new THREE.Group();
+                const asicSubstrate = new THREE.Mesh(new THREE.BoxGeometry(1.3, 0.1, 1.3), darkSteelMat.clone());
+                asicSubstrate.position.set(0, 0.02, 0.15);
+                fabGrp.add(asicSubstrate);
+                for (let f = 0; f < 11; f++) {
+                    const fin = new THREE.Mesh(new THREE.BoxGeometry(1.22, 0.36, 0.045), silverMat.clone());
+                    fin.position.set(0, 0.24, -0.4 + f * 0.09);
+                    fabGrp.add(fin);
+                }
+                register3DPart('switch', 'fabric', fabGrp, [0, 0.9, 0.1], [2.1, 2.0, 2.3]);
+
+                const moboGrp = new THREE.Group();
+                const bottomBase = new THREE.Mesh(new THREE.BoxGeometry(4.6, 0.08, 3.2), chassisMat.clone());
+                bottomBase.position.set(0, -0.18, 0);
+                moboGrp.add(bottomBase);
+                const switchPcb = new THREE.Mesh(new THREE.BoxGeometry(4.2, 0.07, 2.8), pcbBlueMat.clone());
+                switchPcb.position.set(0, -0.09, 0);
+                moboGrp.add(switchPcb);
+                register3DPart('switch', 'mobo', moboGrp, [0, -0.7, 0], [3.0, 2.4, 3.2]);
+
+                const fanGrp = new THREE.Group();
+                for (let fn = 0; fn < 4; fn++) {
+                    const fx = -1.6 + fn * 0.78;
+                    const modBox = new THREE.Mesh(new THREE.BoxGeometry(0.66, 0.58, 0.36), darkSteelMat.clone());
+                    modBox.position.set(fx, 0.18, -1.35);
+                    fanGrp.add(modBox);
+
+                    const blade = new THREE.Mesh(new THREE.BoxGeometry(0.48, 0.09, 0.06), new THREE.MeshBasicMaterial({ color: 0x10b981 }));
+                    blade.position.set(fx, 0.18, -1.55);
+                    fanGrp.add(blade);
+                    hwState.animatedFans.push(blade);
+                }
+                register3DPart('switch', 'fans', fanGrp, [-0.8, 0.35, -1.45], [-2.6, 1.8, -3.2]);
+
+                const psuGrp = new THREE.Group();
+                [1.3, 1.92].forEach(px => {
+                    const psu = new THREE.Mesh(new THREE.BoxGeometry(0.54, 0.56, 1.35), silverMat.clone());
+                    psu.position.set(px, 0.18, -1.0);
+                    psuGrp.add(psu);
+                });
+                register3DPart('switch', 'psu', psuGrp, [1.35, 0.3, -1.4], [3.2, 1.8, -3.2]);
+
+            } else if (deviceKey === 'server') {
+                // --- 3. ENTERPRISE STORAGE & APP SERVER (2U RACK) ---
+                const coverGrp = new THREE.Group();
+                const lid = new THREE.Mesh(new THREE.BoxGeometry(4.6, 0.1, 3.8), darkSteelMat.clone());
+                lid.position.set(0, 0.85, 0);
+                coverGrp.add(lid);
+                const baffle = new THREE.Mesh(new THREE.BoxGeometry(3.8, 0.32, 1.1), new THREE.MeshStandardMaterial({ color: 0x0284c7, transparent: true, opacity: 0.65 }));
+                baffle.position.set(0, 0.55, -0.35);
+                coverGrp.add(baffle);
+                register3DPart('server', 'cover', coverGrp, [0, 1.95, 0], [3.4, 3.0, 3.8]);
+
+                const driveGrp = new THREE.Group();
+                for (let c = 0; c < 4; c++) {
+                    for (let r = 0; r < 2; r++) {
+                        const bay = new THREE.Mesh(new THREE.BoxGeometry(0.96, 0.36, 0.85), chassisMat.clone());
+                        bay.position.set(-1.55 + c * 1.03, 0.14 + r * 0.42, 1.55);
+                        driveGrp.add(bay);
+
+                        const latch = new THREE.Mesh(new THREE.BoxGeometry(0.84, 0.08, 0.08), new THREE.MeshBasicMaterial({ color: 0x6366f1 }));
+                        latch.position.set(-1.55 + c * 1.03, 0.14 + r * 0.42, 2.0);
+                        driveGrp.add(latch);
+
+                        const led = new THREE.Mesh(new THREE.SphereGeometry(0.03, 6, 6), new THREE.MeshBasicMaterial({ color: 0x10b981 }));
+                        led.position.set(-1.18 + c * 1.03, 0.24 + r * 0.42, 2.0);
+                        driveGrp.add(led);
+                        hwState.animatedLeds.push(led);
+                    }
+                }
+                register3DPart('server', 'drives', driveGrp, [0, 0.1, 1.65], [2.4, 1.6, 3.8]);
+
+                const cpuGrp = new THREE.Group();
+                [-0.85, 0.85].forEach(cx => {
+                    const hs = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.46, 1.05), silverMat.clone());
+                    hs.position.set(cx, 0.25, -0.45);
+                    cpuGrp.add(hs);
+
+                    for (let m = 0; m < 4; m++) {
+                        const ramL = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.3, 0.95), pcbBlueMat.clone());
+                        ramL.position.set(cx - 0.62 - m * 0.1, 0.18, -0.45);
+                        cpuGrp.add(ramL);
+                    }
+                });
+                register3DPart('server', 'cpu', cpuGrp, [0, 1.05, -0.25], [2.2, 2.2, 2.4]);
+
+                const moboGrp = new THREE.Group();
+                const chassisBase = new THREE.Mesh(new THREE.BoxGeometry(4.6, 0.1, 3.8), chassisMat.clone());
+                chassisBase.position.set(0, -0.15, 0);
+                moboGrp.add(chassisBase);
+                const srvPcb = new THREE.Mesh(new THREE.BoxGeometry(4.2, 0.08, 2.6), pcbGreenMat.clone());
+                srvPcb.position.set(0, -0.05, -0.45);
+                moboGrp.add(srvPcb);
+                register3DPart('server', 'mobo', moboGrp, [0, -0.75, 0], [3.2, 2.5, 3.5]);
+
+                const fanGrp = new THREE.Group();
+                for (let f = 0; f < 6; f++) {
+                    const fx = -1.75 + f * 0.7;
+                    const fBox = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.72, 0.32), darkSteelMat.clone());
+                    fBox.position.set(fx, 0.32, 0.65);
+                    fanGrp.add(fBox);
+
+                    const rotor = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.09, 0.06), new THREE.MeshBasicMaterial({ color: 0x38bdf8 }));
+                    rotor.position.set(fx, 0.32, 0.82);
+                    fanGrp.add(rotor);
+                    hwState.animatedFans.push(rotor);
+                }
+                register3DPart('server', 'fans', fanGrp, [0, 0.85, 0.65], [2.6, 2.2, 2.6]);
+
+                const psuGrp = new THREE.Group();
+                [1.3, 1.92].forEach(px => {
+                    const psu = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.72, 1.45), silverMat.clone());
+                    psu.position.set(px, 0.32, -1.25);
+                    psuGrp.add(psu);
+                });
+                register3DPart('server', 'psu', psuGrp, [1.4, 0.35, -1.55], [3.4, 1.9, -3.4]);
+
+            } else if (deviceKey === 'router') {
+                // --- 4. ENTERPRISE BORDER ROUTER & VPN CONCENTRATOR ---
+                const coverGrp = new THREE.Group();
+                const emiLid = new THREE.Mesh(new THREE.BoxGeometry(4.5, 0.1, 3.2), darkSteelMat.clone());
+                emiLid.position.set(0, 0.56, 0);
+                coverGrp.add(emiLid);
+                const skyStripe = new THREE.Mesh(new THREE.BoxGeometry(4.3, 0.03, 0.16), new THREE.MeshBasicMaterial({ color: 0x0ea5e9 }));
+                skyStripe.position.set(0, 0.62, 1.32);
+                coverGrp.add(skyStripe);
+                register3DPart('router', 'cover', coverGrp, [0, 1.75, 0], [3.2, 2.8, 3.6]);
+
+                const portGrp = new THREE.Group();
+                const wanBezel = new THREE.Mesh(new THREE.BoxGeometry(4.55, 0.7, 0.18), chassisMat.clone());
+                wanBezel.position.set(0, 0.18, 1.6);
+                portGrp.add(wanBezel);
+                [-1.7, -1.05].forEach(qx => {
+                    const qsfp = new THREE.Mesh(new THREE.BoxGeometry(0.48, 0.28, 0.24), copperMat.clone());
+                    qsfp.position.set(qx, 0.18, 1.65);
+                    portGrp.add(qsfp);
+                });
+                for (let p = 0; p < 6; p++) {
+                    const sfp = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.22, 0.2), silverMat.clone());
+                    sfp.position.set(-0.2 + p * 0.42, 0.18, 1.64);
+                    portGrp.add(sfp);
+
+                    const led = new THREE.Mesh(
+                        new THREE.SphereGeometry(0.032, 8, 8),
+                        new THREE.MeshBasicMaterial({ color: 0x38bdf8 })
+                    );
+                    led.position.set(-0.2 + p * 0.42, 0.35, 1.72);
+                    portGrp.add(led);
+                    hwState.animatedLeds.push(led);
+                }
+                register3DPart('router', 'ports', portGrp, [0, 0, 1.5], [2.4, 1.5, 3.5]);
+
+                const cryptoGrp = new THREE.Group();
+                const cryptoBase = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.1, 1.1), darkSteelMat.clone());
+                cryptoBase.position.set(-0.65, 0.02, 0.25);
+                cryptoGrp.add(cryptoBase);
+                for (let f = 0; f < 8; f++) {
+                    const fin = new THREE.Mesh(new THREE.BoxGeometry(1.02, 0.34, 0.05), copperMat.clone());
+                    fin.position.set(-0.65, 0.22, -0.22 + f * 0.13);
+                    cryptoGrp.add(fin);
+                }
+                register3DPart('router', 'crypto', cryptoGrp, [-0.45, 0.95, 0.25], [1.9, 2.0, 2.2]);
+
+                const tcamGrp = new THREE.Group();
+                for (let t = 0; t < 4; t++) {
+                    const tcamChip = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.16, 0.72), new THREE.MeshStandardMaterial({ color: 0x0284c7, metalness: 0.6, roughness: 0.3 }));
+                    tcamChip.position.set(0.55 + (t % 2) * 0.62, 0.04, -0.25 + Math.floor(t / 2) * 0.85);
+                    tcamGrp.add(tcamChip);
+                }
+                register3DPart('router', 'tcam', tcamGrp, [0.65, 0.85, 0.15], [2.5, 2.0, 2.3]);
+
+                const moboGrp = new THREE.Group();
+                const rtrChassis = new THREE.Mesh(new THREE.BoxGeometry(4.5, 0.08, 3.2), chassisMat.clone());
+                rtrChassis.position.set(0, -0.18, 0);
+                moboGrp.add(rtrChassis);
+                const rtrPcb = new THREE.Mesh(new THREE.BoxGeometry(4.1, 0.07, 2.8), pcbBlueMat.clone());
+                rtrPcb.position.set(0, -0.09, 0);
+                moboGrp.add(rtrPcb);
+                register3DPart('router', 'mobo', moboGrp, [0, -0.7, 0], [3.0, 2.4, 3.2]);
+
+                const psuGrp = new THREE.Group();
+                for (let fn = 0; fn < 3; fn++) {
+                    const fx = -1.6 + fn * 0.68;
+                    const fBox = new THREE.Mesh(new THREE.BoxGeometry(0.58, 0.56, 0.3), darkSteelMat.clone());
+                    fBox.position.set(fx, 0.18, -1.3);
+                    psuGrp.add(fBox);
+
+                    const rotor = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.08, 0.06), new THREE.MeshBasicMaterial({ color: 0x38bdf8 }));
+                    rotor.position.set(fx, 0.18, -1.48);
+                    psuGrp.add(rotor);
+                    hwState.animatedFans.push(rotor);
+                }
+                [1.15, 1.78].forEach(px => {
+                    const psu = new THREE.Mesh(new THREE.BoxGeometry(0.54, 0.56, 1.35), silverMat.clone());
+                    psu.position.set(px, 0.18, -0.95);
+                    psuGrp.add(psu);
+                });
+                register3DPart('router', 'psu', psuGrp, [0, 0.35, -1.45], [2.8, 1.9, -3.3]);
+
+            } else if (deviceKey === 'ap') {
+                // --- 5. ENTERPRISE WI-FI 7 SECURE ACCESS POINT ---
+                const whiteRadomeMat = new THREE.MeshStandardMaterial({ color: 0xf1f5f9, metalness: 0.15, roughness: 0.35 });
+
+                const radomeGrp = new THREE.Group();
+                const domeCyl = new THREE.Mesh(new THREE.CylinderGeometry(1.75, 2.05, 0.36, 48), whiteRadomeMat);
+                domeCyl.position.set(0, 0.45, 0);
+                radomeGrp.add(domeCyl);
+                const statusArc = new THREE.Mesh(new THREE.TorusGeometry(0.55, 0.03, 12, 36), new THREE.MeshBasicMaterial({ color: 0x10b981 }));
+                statusArc.rotation.x = Math.PI / 2;
+                statusArc.position.set(0, 0.64, 0);
+                radomeGrp.add(statusArc);
+                register3DPart('ap', 'radome', radomeGrp, [0, 1.85, 0], [2.8, 2.8, 3.0]);
+
+                const antGrp = new THREE.Group();
+                for (let a = 0; a < 8; a++) {
+                    const angle = (Math.PI * 2 / 8) * a;
+                    const ax = Math.cos(angle) * 1.35;
+                    const az = Math.sin(angle) * 1.35;
+                    const antPatch = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.32, 0.08), copperMat.clone());
+                    antPatch.position.set(ax, 0.18, az);
+                    antPatch.rotation.y = -angle + Math.PI / 2;
+                    antGrp.add(antPatch);
+                }
+                register3DPart('ap', 'antenna', antGrp, [0, 1.05, 0], [2.6, 2.2, 2.6]);
+
+                const rfGrp = new THREE.Group();
+                const rfDisc = new THREE.Mesh(new THREE.CylinderGeometry(1.65, 1.65, 0.07, 40), pcbBlueMat.clone());
+                rfDisc.position.set(0, 0.02, 0);
+                rfGrp.add(rfDisc);
+                [[-0.65, -0.35], [0.65, -0.35], [0, 0.6]].forEach(([rx, rz]) => {
+                    const shieldCan = new THREE.Mesh(new THREE.BoxGeometry(0.75, 0.14, 0.65), silverMat.clone());
+                    shieldCan.position.set(rx, 0.11, rz);
+                    rfGrp.add(shieldCan);
+                });
+                register3DPart('ap', 'rfboard', rfGrp, [0, 0.3, 0], [2.4, 2.0, 2.4]);
+
+                const wipsGrp = new THREE.Group();
+                const wipsChip = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.16, 0.55), new THREE.MeshStandardMaterial({ color: 0x059669, metalness: 0.7, roughness: 0.25 }));
+                wipsChip.position.set(0, 0.15, -0.15);
+                wipsGrp.add(wipsChip);
+                const sensorRing = new THREE.Mesh(new THREE.TorusGeometry(0.42, 0.025, 10, 32), new THREE.MeshBasicMaterial({ color: 0x38bdf8 }));
+                sensorRing.rotation.x = Math.PI / 2;
+                sensorRing.position.set(0, 0.22, -0.15);
+                wipsGrp.add(sensorRing);
+                register3DPart('ap', 'wips', wipsGrp, [0, 0.75, 0.85], [1.8, 1.8, 2.2]);
+
+                const baseGrp = new THREE.Group();
+                const alumBase = new THREE.Mesh(new THREE.CylinderGeometry(1.85, 1.75, 0.18, 48), silverMat.clone());
+                alumBase.position.set(0, -0.22, 0);
+                baseGrp.add(alumBase);
+                const poePort = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.24, 0.48), chassisMat.clone());
+                poePort.position.set(0, -0.18, -1.45);
+                baseGrp.add(poePort);
+                register3DPart('ap', 'base', baseGrp, [0, -0.65, 0], [2.6, 2.0, 2.8]);
+            }
+
+            const countBadge = document.getElementById('hw-module-count-badge');
+            if (countBadge) countBadge.textContent = `${hwPartsList.length} MODULES`;
+            renderPartPills();
+            select3DPart(hardwareCatalog[deviceKey].defaultPart, false);
+        }
+
+        function switch3DDevice(deviceKey) {
+            hwState.currentDevice = deviceKey;
+
+            ['ngfw', 'switch', 'server', 'router', 'ap'].forEach(k => {
+                const tab = document.getElementById(`tab-3d-${k}`);
+                if (!tab) return;
+                if (k === deviceKey) {
+                    tab.className = 'px-3.5 py-2 rounded-xl font-semibold bg-gradient-to-r from-sky-500/25 to-cyan-500/25 text-cyan-200 border border-cyan-400/60 shadow-md transition flex items-center gap-1.5';
+                } else {
+                    tab.className = 'px-3.5 py-2 rounded-xl font-medium bg-slate-900/80 text-slate-300 hover:text-white border border-slate-700 transition flex items-center gap-1.5';
+                }
+            });
+
+            const badge = document.getElementById('hw-active-device-badge');
+            if (badge) badge.textContent = hardwareCatalog[deviceKey].badge;
+            build3DDeviceModel(deviceKey);
+            reset3DCamera();
+        }
+
+        function renderPartPills() {
+            const container = document.getElementById('part-pills-container');
+            if (!container) return;
+            container.innerHTML = '';
+
+            hwPartsList.forEach(part => {
+                const btn = document.createElement('button');
+                btn.id = `pill-part-${part.id}`;
+                btn.onclick = () => select3DPart(part.id, true);
+                btn.className = 'px-3 py-1.5 rounded-xl text-[11px] font-medium bg-[#060b19]/90 hover:bg-cyan-500/20 text-slate-300 hover:text-white border border-slate-700 transition flex items-center gap-1.5';
+                btn.innerHTML = `<i class="fa-solid ${part.icon} text-cyan-400"></i> <span>${part.name.split(' (')[0]}</span>`;
+                container.appendChild(btn);
+            });
+        }
+
+        function select3DPart(partId, shouldZoom = true) {
+            const part = hwPartsList.find(p => p.id === partId);
+            if (!part) return;
+
+            hwState.selectedPartId = partId;
+
+            hwPartsList.forEach(p => {
+                const pill = document.getElementById(`pill-part-${p.id}`);
+                if (!pill) return;
+                if (p.id === partId) {
+                    pill.className = 'px-3 py-1.5 rounded-xl text-[11px] font-semibold bg-cyan-500/25 text-cyan-200 border border-cyan-400 shadow-sm transition flex items-center gap-1.5';
+                } else {
+                    pill.className = 'px-3 py-1.5 rounded-xl text-[11px] font-medium bg-[#060b19]/90 hover:bg-cyan-500/20 text-slate-300 hover:text-white border border-slate-700 transition flex items-center gap-1.5';
+                }
+            });
+
+            hwPartsList.forEach(p => {
+                const isSel = (p.id === partId);
+                p.meshGroup.traverse(child => {
+                    if (child.isMesh && child.material && child.material.emissive) {
+                        child.material.emissive.setHex(isSel ? 0x0ea5e9 : 0x000000);
+                        child.material.emissiveIntensity = isSel ? 0.35 : 0;
+                    }
+                });
+            });
+
+            document.getElementById('hw-insp-icon').className = `fa-solid ${part.icon} text-lg`;
+            document.getElementById('hw-insp-category').textContent = part.category;
+            document.getElementById('hw-insp-name').textContent = part.name;
+            document.getElementById('hw-insp-spec').textContent = part.spec;
+            document.getElementById('hw-insp-redundancy').textContent = part.redundancy;
+            document.getElementById('hw-insp-desc').textContent = part.desc;
+
+            const secUl = document.getElementById('hw-insp-security');
+            secUl.innerHTML = '';
+            part.security.forEach(line => {
+                const li = document.createElement('li');
+                li.textContent = line;
+                secUl.appendChild(li);
+            });
+
+            if (shouldZoom && hwState.ctrlTargetPos && hwState.camTargetPos) {
+                const partWorldCenter = part.assembledPos.clone().addScaledVector(part.explodeOffset, hwState.targetExplodeFactor);
+                hwState.ctrlTargetPos.copy(partWorldCenter);
+                hwState.camTargetPos.copy(partWorldCenter).add(part.zoomOffset);
+                hwState.isCamMoving = true;
+            }
+        }
+
+        function zoomToCurrentSelectedPart() {
+            if (hwState.selectedPartId) {
+                select3DPart(hwState.selectedPartId, true);
+            }
+        }
+
+        function toggleExplodeView() {
+            hwState.isExploded = !hwState.isExploded;
+            const targetVal = hwState.isExploded ? 100 : 0;
+            const slider = document.getElementById('explode-slider');
+            if (slider) slider.value = targetVal;
+            onExplodeSliderChange(targetVal);
+        }
+
+        function onExplodeSliderChange(val) {
+            const num = parseInt(val, 10);
+            hwState.targetExplodeFactor = num / 100;
+            hwState.isExploded = num > 0;
+            const pctLabel = document.getElementById('explode-pct-label');
+            if (pctLabel) pctLabel.textContent = `${num}%`;
+
+            const btnTxt = document.getElementById('txt-explode-toggle');
+            const btnIcon = document.getElementById('icon-explode-toggle');
+            if (btnTxt && btnIcon) {
+                if (hwState.isExploded) {
+                    btnTxt.textContent = "ประกอบกลับ (Assemble)";
+                    btnIcon.className = "fa-solid fa-down-left-and-up-right-to-center";
+                } else {
+                    btnTxt.textContent = "แยกส่วนประกอบ (Explode View)";
+                    btnIcon.className = "fa-solid fa-up-right-and-down-left-from-center";
+                }
+            }
+        }
+
+        function reset3DCamera() {
+            if (!hwState.ctrlTargetPos || !hwState.camTargetPos) return;
+            hwState.ctrlTargetPos.set(0, 0.35, 0);
+            hwState.camTargetPos.set(6.2, 4.4, 7.2);
+            hwState.isCamMoving = true;
+        }
+
+        function on3DPointerMove(e) {
+            if (!hwRenderer || !hwRaycaster || !hwMouse || !hwRootGroup) return;
+            const rect = hwRenderer.domElement.getBoundingClientRect();
+            hwMouse.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+            hwMouse.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+
+            hwRaycaster.setFromCamera(hwMouse, hwCamera);
+            const intersects = hwRaycaster.intersectObjects(hwRootGroup.children, true);
+            const tooltip = document.getElementById('hw-3d-tooltip');
+            if (!tooltip) return;
+
+            if (intersects.length > 0 && intersects[0].object.userData.partId) {
+                const pId = intersects[0].object.userData.partId;
+                const part = hwPartsList.find(p => p.id === pId);
+                if (part) {
+                    tooltip.textContent = `คลิกเพื่อซูม: ${part.name.split(' (')[0]}`;
+                    tooltip.style.left = (e.clientX - rect.left + 14) + 'px';
+                    tooltip.style.top = (e.clientY - rect.top + 14) + 'px';
+                    tooltip.classList.remove('hidden');
+                    hwViewport.style.cursor = 'pointer';
+                    return;
+                }
+            }
+            tooltip.classList.add('hidden');
+            hwViewport.style.cursor = 'grab';
+        }
+
+        function on3DPointerUp(e) {
+            if (!hwRenderer || !hwRaycaster || !hwMouse || !hwRootGroup) return;
+            const dist = Math.hypot(e.clientX - hwPointerDownPos.x, e.clientY - hwPointerDownPos.y);
+            if (dist < 6) {
+                const rect = hwRenderer.domElement.getBoundingClientRect();
+                hwMouse.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+                hwMouse.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+
+                hwRaycaster.setFromCamera(hwMouse, hwCamera);
+                const intersects = hwRaycaster.intersectObjects(hwRootGroup.children, true);
+                if (intersects.length > 0 && intersects[0].object.userData.partId) {
+                    select3DPart(intersects[0].object.userData.partId, true);
+                }
+            }
+        }
+
+        const hwClock = (typeof THREE !== 'undefined') ? new THREE.Clock() : null;
+        function animate3DHardware() {
+            if (!hwRenderer || !hwScene || !hwCamera) return;
+            requestAnimationFrame(animate3DHardware);
+            const elapsed = hwClock ? hwClock.getElapsedTime() : 0;
+
+            // Smooth Exploded View Interpolation
+            hwState.currentExplodeFactor += (hwState.targetExplodeFactor - hwState.currentExplodeFactor) * 0.1;
+            hwPartsList.forEach(part => {
+                part.meshGroup.position.copy(part.assembledPos).addScaledVector(part.explodeOffset, hwState.currentExplodeFactor);
+            });
+
+            // Smooth Camera Click-to-Zoom Transition
+            if (hwState.isCamMoving) {
+                hwCamera.position.lerp(hwState.camTargetPos, 0.08);
+                hwControls.target.lerp(hwState.ctrlTargetPos, 0.08);
+                if (hwCamera.position.distanceTo(hwState.camTargetPos) < 0.05) {
+                    hwState.isCamMoving = false;
+                }
+            }
+
+            // Rotate Cooling Fans & Blink Port LEDs
+            hwState.animatedFans.forEach((fan, idx) => {
+                fan.rotation.z += (idx % 2 === 0 ? 0.25 : -0.25);
+            });
+            hwState.animatedLeds.forEach((led, idx) => {
+                led.visible = Math.sin(elapsed * 9 + idx * 1.4) > -0.2;
+            });
+
+            hwControls.update();
+            hwRenderer.render(hwScene, hwCamera);
+        }
+
+        /* =================================================================
+           6. INITIALIZATION ON WINDOW LOAD
+        ================================================================= */
+        window.addEventListener('resize', () => {
+            resizeQuantumBg();
+            resizeSimCanvas();
+            if (hwRenderer && hwCamera && hwViewport) {
+                const w = hwViewport.clientWidth;
+                const h = hwViewport.clientHeight;
+                if (w > 0 && h > 0) {
+                    hwCamera.aspect = w / h;
+                    hwCamera.updateProjectionMatrix();
+                    hwRenderer.setSize(w, h);
+                }
+            }
+        });
+
+        window.onload = function () {
+            resizeQuantumBg();
+            drawIsometricGrid();
+
+            init3DHardwareViewer();
+
+            resizeSimCanvas();
+            renderSimCanvas();
+
+            filterProtocols('all');
+            setTimeout(() => dispatchScenario('valid'), 500);
+        };
+    </script>
+</body>
+</html>
